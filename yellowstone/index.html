@@ -1748,12 +1748,122 @@ function drawShouts(){
   }
 }
 
+/* ---------------- Birds in flight, seen from above ---------------- */
+// One drawing for every flier: a body with head and beak, a tail (wedge for ravens, fan
+// for eagles), and two long wings with slotted primary "fingers" at the tips. Flapping
+// foreshortens the wings as they rise; soaring holds them flat with a slight bank.
+const BIRD_SPEC={
+  raven:  {span:15,chord:4.2,body:6.5,tail:"wedge",tailL:6,dark:"#141210",mid:"#24211d",sheen:"rgba(120,130,170,.35)",fingers:5,head:"#141210",beak:"#141210"},
+  golden: {span:30,chord:8.5,body:11,tail:"fan",tailL:10,dark:"#3a2816",mid:"#5a3f24",sheen:"rgba(220,170,90,.25)",fingers:6,head:"#c89a48",beak:"#3a3020",nape:true},
+  bald:   {span:28,chord:8,body:10.5,tail:"fan",tailL:9,dark:"#2a2018",mid:"#3e3024",sheen:"rgba(200,190,170,.2)",fingers:6,head:"#f4f1e8",beak:"#e8a93c",whiteTail:true}
+};
+function flyingBird(x,y,a,flap,kind,bank){
+  const B=BIRD_SPEC[kind];
+  const up=Math.max(0,flap);                  // 0 wings level ... 1 wings raised (foreshortened)
+  const span=B.span*(1-up*0.55),sweep=flap*B.chord*0.35;
+  ctx.save();ctx.translate(x,y);ctx.rotate(a);
+  // tail
+  ctx.fillStyle=B.whiteTail?"#f2efe6":B.mid;
+  ctx.beginPath();
+  if(B.tail==="wedge"){ctx.moveTo(-B.body*0.5,-1.6);ctx.lineTo(-B.body*0.5-B.tailL,-2.6);ctx.lineTo(-B.body*0.5-B.tailL-2.2,0);ctx.lineTo(-B.body*0.5-B.tailL,2.6);ctx.lineTo(-B.body*0.5,1.6);}
+  else{ctx.moveTo(-B.body*0.45,-2);ctx.lineTo(-B.body*0.45-B.tailL,-B.tailL*0.32);ctx.quadraticCurveTo(-B.body*0.45-B.tailL-1.5,0,-B.body*0.45-B.tailL,B.tailL*0.32);ctx.lineTo(-B.body*0.45,2);}
+  ctx.closePath();ctx.fill();
+  if(kind==="golden"){ctx.fillStyle="rgba(170,150,120,.45)";ctx.fillRect(-B.body*0.45-B.tailL*0.55,-B.tailL*0.2,B.tailL*0.25,B.tailL*0.4);}   // banded tail
+  // wings, each side
+  for(const sd of [-1,1]){
+    const s=span*(1+(bank||0)*sd*0.12);      // the wing on the outside of a turn looks longer
+    const lead=B.chord*0.36,trail=-B.chord*0.9;
+    ctx.save();ctx.scale(1,sd);
+    const g=ctx.createLinearGradient(0,0,0,s);g.addColorStop(0,B.mid);g.addColorStop(0.7,B.dark);g.addColorStop(1,B.dark);
+    ctx.fillStyle=g;
+    ctx.beginPath();
+    ctx.moveTo(lead*0.8,1.5);
+    ctx.quadraticCurveTo(lead*1.45,s*0.32,lead*1.05-sweep,s*0.64);          // leading edge out to the wrist
+    const n=B.fingers,tipX0=lead*0.95-sweep,tipX1=trail*0.42-sweep,gap=(tipX0-tipX1)/(n-1);
+    for(let k=0;k<n;k++){                                                  // slotted primaries
+      const t=k/(n-1),fx=tipX0-gap*k,len=s*(0.97+Math.sin(t*Math.PI)*0.05)-(k===0?s*0.05:0)-(k===n-1?s*0.04:0);
+      ctx.lineTo(fx,len);ctx.lineTo(fx-gap*0.55,s*0.86);
+    }
+    ctx.quadraticCurveTo(trail*1.08-sweep*0.5,s*0.6,trail*0.95,s*0.28);      // broad trailing edge
+    ctx.lineTo(trail*0.62,1.8);
+    ctx.closePath();ctx.fill();
+    // covert feathers lighter along the forewing; golden eagles show a pale wing bar when young
+    ctx.fillStyle=B.sheen;
+    ctx.beginPath();ctx.moveTo(lead*0.6,2);ctx.quadraticCurveTo(lead*1.1,s*0.35,lead*0.2-sweep,s*0.55);ctx.lineTo(-B.chord*0.15-sweep,s*0.5);ctx.quadraticCurveTo(-B.chord*0.15,s*0.25,-B.chord*0.1,2);ctx.closePath();ctx.fill();
+    ctx.strokeStyle="rgba(0,0,0,.25)";ctx.lineWidth=0.4;
+    for(let k=1;k<5;k++){const yy=s*(0.12+k*0.13);ctx.beginPath();ctx.moveTo(-B.chord*0.15,yy);ctx.lineTo(trail*0.85-sweep*(yy/s),yy+0.6);ctx.stroke();}
+    ctx.restore();
+  }
+  // body
+  const bg=ctx.createLinearGradient(0,-3,0,3);bg.addColorStop(0,B.dark);bg.addColorStop(0.5,B.mid);bg.addColorStop(1,B.dark);
+  ctx.fillStyle=bg;ctx.beginPath();ctx.ellipse(0,0,B.body*0.62,B.body*0.24,0,0,7);ctx.fill();
+  // head and beak
+  ctx.fillStyle=B.head;ctx.beginPath();ctx.ellipse(B.body*0.58,0,B.body*0.2,B.body*0.17,0,0,7);ctx.fill();
+  if(B.nape){ctx.fillStyle="rgba(214,170,80,.85)";ctx.beginPath();ctx.ellipse(B.body*0.42,0,B.body*0.16,B.body*0.2,0,0,7);ctx.fill();}   // the golden nape
+  ctx.fillStyle=B.beak;ctx.beginPath();ctx.moveTo(B.body*0.74,-B.body*0.06);ctx.lineTo(B.body*0.9,0);ctx.lineTo(B.body*0.74,B.body*0.06);ctx.closePath();ctx.fill();
+  ctx.restore();
+}
+function birdShadow(x,y,a,kind,alt){
+  const B=BIRD_SPEC[kind],o=alt||30;
+  ctx.save();ctx.translate(x+o*0.5,y+o);ctx.rotate(a);
+  ctx.fillStyle="rgba(10,18,10,.09)";
+  ctx.beginPath();ctx.ellipse(-B.chord*0.15,0,B.chord*0.55,B.span*0.9,0,0,7);ctx.fill();
+  ctx.beginPath();ctx.ellipse(-B.body*0.2,0,B.body*0.7,B.body*0.25,0,0,7);ctx.fill();
+  ctx.restore();
+}
+/* ---- golden eagles: soaring in wide circles over open country, rarely a wingbeat ---- */
+const GOLDEN_HAUNTS=[[4380,1020],[3900,1500],[2640,2860],[2560,1820],[1400,1600]];
+function seedGoldens(){
+  S.goldens=GOLDEN_HAUNTS.slice(0,3).map((h,i)=>({cx:h[0],cy:h[1],ang:Math.random()*6.28,rad:140+Math.random()*80,w:(Math.random()<0.5?1:-1)*(0.22+Math.random()*0.08),
+    x:h[0],y:h[1],a:0,flapT:0,glideT:0,tx:0,ty:0,alt:60+Math.random()*30,home:i}));
+}
+function updateGoldens(dt){
+  if(!S.goldens)seedGoldens();
+  const P=S.player;
+  for(const g of S.goldens){
+    if(g.glideT>0){
+      // a long, straight glide to a new thermal
+      g.glideT-=dt;
+      const a=Math.atan2(g.ty-g.y,g.tx-g.x);
+      g.a+=angDiff(a-g.a)*Math.min(1,dt*1.5);
+      g.x+=Math.cos(g.a)*95*dt;g.y+=Math.sin(g.a)*95*dt;
+      if(dist(g.x,g.y,g.tx,g.ty)<40){g.glideT=0;g.cx=g.tx;g.cy=g.ty;g.ang=Math.atan2(g.y-g.cy,g.x-g.cx);}
+      g.bank=0;
+    } else {
+      g.ang+=g.w*dt;
+      const nx=g.cx+Math.cos(g.ang)*g.rad,ny=g.cy+Math.sin(g.ang)*g.rad*0.9;
+      g.a=Math.atan2(ny-g.y,nx-g.x);g.x=nx;g.y=ny;g.bank=g.w>0?0.6:-0.6;
+      if(Math.random()<dt*0.025){
+        const h=GOLDEN_HAUNTS[(Math.random()*GOLDEN_HAUNTS.length)|0];
+        g.tx=h[0]+rand(-150,150);g.ty=h[1]+rand(-150,150);g.glideT=40;
+      }
+    }
+    // a few deep wingbeats now and then, otherwise wings held flat
+    g.flapT=Math.max(0,g.flapT-dt);
+    if(g.flapT<=0&&Math.random()<dt*0.06)g.flapT=1.2;
+    if(!S.goldenSeen&&dist(P.x,P.y,g.x,g.y)<260){
+      S.goldenSeen=true;S.score+=10;
+      showWildlifeCard("Golden Eagle","golden",
+        "North America's largest bird of prey after the condor rides the thermals over Yellowstone's open valleys on wings more than seven feet across, holding them in a shallow V and barely beating them. The gold on the back of its head gives it its name. Golden eagles hunt ground squirrels, hares and marmots, and in hard winters they'll scavenge carcasses alongside the ravens. (+10)");
+    }
+  }
+}
+function drawGoldens(L,T,R,B){
+  if(!S.goldens)return;
+  for(const g of S.goldens){
+    if(g.x<L-80||g.x>R+80||g.y<T-80||g.y>B+80)continue;
+    const flap=g.flapT>0?Math.sin(g.flapT*11)*0.9:Math.sin(S.t*0.8+g.home)*0.06;
+    birdShadow(g.x,g.y,g.a,"golden",g.alt);
+    flyingBird(g.x,g.y,g.a,flap,"golden",g.bank);
+  }
+}
+
 function resetExtras(){
   S.stamps=0; S.stampsGot={}; S.junior=false; S.safe=false; S.hazeT=0;
   S.trafficHold=false; S.trafficSeen=false;
   S.dustT=0; S.wallowT=0; S.wallowCd=0;
   S.calfHinted=false; S.sawOF=false; S.snowAmt=0; S.visitorsWarned=false;
-  S.shouts=[]; S.carCharged=false;
+  S.shouts=[]; S.carCharged=false; S.goldens=null; S.goldenSeen=false;
 }
 
 /* ---------------- World generation ---------------- */
@@ -2906,6 +3016,7 @@ function update(dt){
     }
   }
 
+  updateGoldens(dt);
   // --- trumpeter swans glide their pond
   for(const sw of S.swans){
     sw.x+=sw.dir*22*dt;
@@ -3203,6 +3314,7 @@ const AVATARS={
   pronghorn:{s:2.3,  fn:()=>pronghornDraw({x:0,y:0,a:-0.5})},
   elk:      {s:1.75, fn:()=>elkDraw({x:0,y:0,a:-0.5,bull:true})},
   eagle:    {s:1.8, ay:-5, fn:()=>eagleDraw({x:0,y:0,state:"perched"})},
+  golden:   {s:1.25, fn:()=>flyingBird(0,0,-Math.PI/2,0,"golden",0)},
   swan:     {s:2.5, ay:1327, fn:()=>swanDraw({x:0,dir:1})},
   bisonhead:{s:1.5, fn:()=>bisonFace(44)},
   wolf:     {s:1.9, fn:()=>wolf({x:0,y:0,a:-0.4,state:"chase",hx:0,hy:0})},
@@ -3688,17 +3800,15 @@ function render(){
     ctx.fillStyle=hexA(p.color,a*0.6);
     ctx.beginPath();ctx.arc(p.x,p.y,p.r*(1+p.t*0.7),0,7);ctx.fill();
   }
-  // ravens on the wind, shadows sliding over the ground
+  // ravens on the wind, shadows sliding over the ground: bursts of wingbeats, then a glide
   for(const b of S.birds){
     if(b.x<L-40||b.x>R+40||b.y<T-40||b.y>B+40)continue;
-    ctx.fillStyle="rgba(0,0,0,.10)";
-    ctx.beginPath();ctx.ellipse(b.x+16,b.y+30,7,2.4,0,0,7);ctx.fill();
-    const f=Math.sin(S.t*9+b.seed)*4;
-    ctx.strokeStyle="rgba(25,22,18,.85)";ctx.lineWidth=2.6;ctx.lineCap="round";
-    ctx.beginPath();
-    ctx.moveTo(b.x-9,b.y-3-f);ctx.quadraticCurveTo(b.x,b.y+3,b.x+9,b.y-3-f);
-    ctx.stroke();
+    const a=(b.vx>0?0:Math.PI)+Math.sin(S.t*0.7+b.seed)*0.12;
+    const ph=(S.t*0.4+b.seed)%1,flap=ph<0.55?Math.sin(S.t*10+b.seed)*0.85:0.05;
+    birdShadow(b.x,b.y,a,"raven",30);
+    flyingBird(b.x,b.y,a,flap,"raven",0);
   }
+  drawGoldens(L,T,R,B);
 
   // soft vignette
   ctx.setTransform(1,0,0,1,0,0);
@@ -5335,24 +5445,8 @@ function eagleDraw(E){
     ctx.beginPath();ctx.moveTo(E.x+2.6,E.y-26.6);ctx.quadraticCurveTo(E.x+6,E.y-26.4,E.x+5,E.y-24.2);ctx.lineTo(E.x+2.6,E.y-24.8);ctx.fill();
     ctx.fillStyle="#1a140e";ctx.beginPath();ctx.arc(E.x+1.4,E.y-26.6,0.6,0,7);ctx.fill();
   } else {
-    ctx.save();ctx.translate(E.x,E.y);ctx.rotate(E.a);
-    const flap=Math.sin(S.t*7);
-    // broad plank wings with fingered primaries
-    for(const sd of [-1,1]){
-      ctx.save();ctx.scale(1,sd*(0.86+flap*0.14));
-      const wg=ctx.createLinearGradient(0,0,0,24);wg.addColorStop(0,"#3a2c20");wg.addColorStop(1,"#1e1712");
-      ctx.fillStyle=wg;
-      ctx.beginPath();ctx.moveTo(4,1);ctx.bezierCurveTo(6,8,4,18,1,23);
-      for(let k=0;k<5;k++){const y=23-k*1.6;ctx.lineTo(-1-k*0.9,y+1.6);ctx.lineTo(-1.6-k*0.9,y-0.4);}
-      ctx.bezierCurveTo(-8,14,-8,6,-5,1);ctx.closePath();ctx.fill();
-      ctx.restore();
-    }
-    ctx.fillStyle="#3a2c20";ctx.beginPath();ctx.ellipse(0,0,9,3.8,0,0,7);ctx.fill();
-    ctx.fillStyle="#f2efe4";
-    ctx.beginPath();ctx.arc(8.4,0,3,0,7);ctx.fill();                  // white head
-    ctx.beginPath();ctx.moveTo(-7,-2.4);ctx.lineTo(-15,-4.2);ctx.lineTo(-15.6,0);ctx.lineTo(-15,4.2);ctx.lineTo(-7,2.4);ctx.fill(); // white fan tail
-    ctx.fillStyle="#e8a93c";ctx.beginPath();ctx.moveTo(11,-1);ctx.lineTo(13.6,0);ctx.lineTo(11,1);ctx.fill();
-    ctx.restore();
+    birdShadow(E.x,E.y,E.a,"bald",20+E.t*12);
+    flyingBird(E.x,E.y,E.a,Math.sin(S.t*7)*0.9,"bald",0);
   }
 }
 
