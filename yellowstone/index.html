@@ -848,6 +848,8 @@ const LANDMARKS=[
    desc:"Before rangers existed, the U.S. Army guarded Yellowstone from 1886 to 1918 and built this fort of red-roofed stone buildings. Many of them still serve as park headquarters."},
   {name:"Liberty Cap",x:2065,y:1015,r:170,eyebrow:"Mammoth Hot Springs",avatar:"cap",
    desc:"A 37-foot cone left by a hot spring that has gone quiet. The 1871 Hayden survey named it after the peaked caps worn in the French Revolution."},
+  {name:"Devil's Kitchen",x:1665,y:985,r:150,eyebrow:"Upper Terraces, Mammoth",avatar:"kitchen",
+   desc:"The hollow throat of a hot spring that went dry long ago. From the 1880s until 1939 visitors climbed a wooden ladder down into it — until rangers learned that carbon dioxide seeps up from below and pools in the bottom, heavy enough to suffocate. The opening is still there, just off Upper Terrace Drive — fenced off and best admired from a distance."},
   {name:"Tower Fall",x:3085,y:1648,r:230,eyebrow:"Waterfall",avatar:"falls",
    desc:"Tower Creek drops 132 feet past spires of volcanic rock — the “towers” that give it its name — just before it joins the Yellowstone River. Thomas Moran painted it in 1871."},
   {name:"Mount Washburn",x:2570,y:1950,r:240,eyebrow:"10,243 feet",avatar:"lookout",
@@ -866,7 +868,7 @@ const LANDMARK_ZONES=[[2020,520,60],[2190,745,150],[2065,1015,40],[3085,1650,70]
 // Mammoth's buildings around the parade ground
 const FORT=[{x:2060,y:690,w:70,h:34},{x:2165,y:668,w:60,h:30},{x:2245,y:668,w:60,h:30},{x:2318,y:752,w:34,h:70},{x:2058,y:792,w:42,h:28,chapel:true}];
 const TOWER_PINNACLES=[[3060,1612,15],[3098,1604,19],[3122,1621,12],[3048,1690,14],[3106,1690,11]];
-const OFFTRAIL=["Roosevelt Arch","Fort Yellowstone","Liberty Cap","Minerva Terrace","Canary Spring","Palette Spring","Main Terrace","Tower Fall","Mount Washburn",
+const OFFTRAIL=["Roosevelt Arch","Fort Yellowstone","Liberty Cap","Devil's Kitchen","Minerva Terrace","Canary Spring","Palette Spring","Main Terrace","Tower Fall","Mount Washburn",
   "Mud Volcano","Dragon's Mouth Spring","Black Dragon's Caldron","Sour Lake","Fishing Bridge","Lake Yellowstone Hotel","Abyss Pool","Black Pool","Fishing Cone","Thumb Paint Pots","Shoshone Lake","Lewis Lake"];
 let BASIN_TEX=null, FUMAROLES=[];
 // Screen-space snowflakes (winter closes in as the trek goes on)
@@ -3106,6 +3108,13 @@ function update(dt){
       break;
     }
   }
+  {
+    const dk=dist(P.x,P.y,1665,985);
+    if(dk<70){
+      P.energy=Math.max(0,P.energy-dt*3);
+      if(!S.dkWarned){S.dkWarned=true;toast("😵 Woozy! Carbon dioxide seeps out of Devil's Kitchen and pools in low spots. Back away to clear your head.");}
+    } else if(dk>220)S.dkWarned=false;
+  }
   for(const lm of LANDMARKS){
     if(!S.thermalFacts[lm.name]&&dist(P.x,P.y,lm.x,lm.y)<lm.r){
       S.thermalFacts[lm.name]=true;S.score+=10;
@@ -3321,6 +3330,7 @@ const AVATARS={
   ranger:   {s:1.4, ay:-1, fn:()=>rangerBust()},
   arch:     {s:1.15, ay:6, fn:()=>rooseveltArch(0,0)},
   cap:      {s:1.5, ay:14, fn:()=>libertyCap(0,0)},
+  kitchen:  {s:0.7, fn:()=>devilsKitchen(0,0)},
   fort:     {s:1.1, fn:()=>{fortBuilding({x:0,y:0,w:62,h:34});}},
   lookout:  {s:1.25, ay:18, fn:()=>lookoutDraw(0,0)},
   bridge:   {s:1.0, fn:()=>{ctx.fillStyle="#3f7d8c";ctx.fillRect(-60,-40,120,80);ctx.fillStyle="#b7b0a0";ctx.fillRect(-60,-14,120,28);ctx.fillStyle="#5c5f58";ctx.fillRect(-60,-9,120,18);ctx.fillStyle="#6b4a2c";ctx.fillRect(-60,-16,120,3);ctx.fillRect(-60,13,120,3);}},
@@ -3746,6 +3756,7 @@ function render(){
   for(const sh of S.sheep) if(sh.x>L-50&&sh.x<R+50&&sh.y>T-50&&sh.y<B+50) ents.push({y:sh.y,draw:()=>sheepDraw(sh)});
   if(L<2120&&R>1920&&T<620&&B>420) ents.push({y:522,draw:()=>rooseveltArch(2020,520)});
   if(L<2120&&R>2010&&T<1060&&B>930) ents.push({y:1015,draw:()=>libertyCap(2065,1015)});
+  if(L<1760&&R>1570&&T<1060&&B>910) ents.push({y:960,draw:()=>devilsKitchen(1665,985)});
   for(const fb of FORT) if(fb.x>L-80&&fb.x<R+80&&fb.y>T-80&&fb.y<B+80) ents.push({y:fb.y+fb.h/2,draw:()=>fortBuilding(fb)});
   for(const pn of TOWER_PINNACLES) if(pn[0]>L-40&&pn[0]<R+40&&pn[1]>T-60&&pn[1]<B+40) ents.push({y:pn[1],draw:()=>pinnacle(pn)});
   if(L<2660&&R>2480&&T<2010&&B>1840) ents.push({y:1958,draw:()=>{ctx.save();ctx.translate(2570,1950);ctx.scale(1.3,1.3);lookoutDraw(0,0);ctx.restore();}});
@@ -4201,7 +4212,7 @@ function onWashburnTrail(x,y){
   }
   return false;
 }
-function bisonBlocked(x,y){return (terrainH(x,y)>CLIFF_H&&!onWashburnTrail(x,y))||canyonWall(x,y);}
+function bisonBlocked(x,y){return (terrainH(x,y)>CLIFF_H&&!onWashburnTrail(x,y))||canyonWall(x,y)||dist(x,y,1665,985)<42;}
 function buildRidgeTex(x,y,len,ang,w,snow){
   const ca=Math.cos(ang),sa=Math.sin(ang);
   const ex=Math.abs(len*ca)+Math.abs(w*sa)+20,ey=Math.abs(len*sa)+Math.abs(w*ca)+20;
@@ -4444,6 +4455,50 @@ function rooseveltArch(x,y){
   ctx.fillStyle="#6c6c65";rr(x-24,y-30,48,6,2);ctx.fill();
   ctx.fillStyle="#d9d2bd";ctx.fillRect(x-14,y-24,28,5);          // the inscription stone
 }
+// Devil's Kitchen: a dry, weathered travertine mound split by a dark fissure — the old
+// hot-spring throat visitors once climbed down into. A collapsed ladder rail still pokes out.
+function devilsKitchen(x0,y0){
+  ctx.save();ctx.translate(x0,y0);ctx.scale(1.35,1.35);
+  const x=0,y=0;
+  ctx.fillStyle="rgba(30,30,20,.18)";ctx.beginPath();ctx.ellipse(x+6,y+8,46,24,0.15,0,7);ctx.fill();
+  // old, grey, inactive travertine, cracked and lichened
+  const mg=ctx.createRadialGradient(x-10,y-8,4,x,y,46);mg.addColorStop(0,"#dcd6c8");mg.addColorStop(0.7,"#bdb5a3");mg.addColorStop(1,"rgba(170,160,140,0)");
+  ctx.fillStyle=mg;roughCircle(x,y,44,x*0.03);ctx.fill();
+  ctx.fillStyle="rgba(120,112,96,.35)";
+  for(const [dx,dy,r] of [[-26,10,6],[22,-12,5],[18,16,7],[-14,-20,4]]){ctx.beginPath();ctx.ellipse(x+dx,y+dy,r,r*0.6,0.4,0,7);ctx.fill();}
+  ctx.fillStyle="rgba(170,140,70,.4)";for(const [dx,dy] of [[-30,-4],[28,4],[-8,24]]){ctx.beginPath();ctx.arc(x+dx,y+dy,2.6,0,7);ctx.fill();}
+  ctx.strokeStyle="rgba(90,84,70,.5)";ctx.lineWidth=0.8;
+  ctx.beginPath();ctx.moveTo(x-34,y+4);ctx.lineTo(x-18,y+2);ctx.lineTo(x-13,y+8);ctx.moveTo(x+14,y-4);ctx.lineTo(x+30,y-10);ctx.moveTo(x+8,y+9);ctx.lineTo(x+20,y+22);ctx.stroke();
+  // the opening: a ragged slot dropping into darkness, a pale lip around it
+  ctx.fillStyle="#efe9dc";
+  ctx.beginPath();ctx.moveTo(x-17,y-3);ctx.quadraticCurveTo(x-10,y-12,x+2,y-10);ctx.quadraticCurveTo(x+16,y-9,x+18,y);ctx.quadraticCurveTo(x+12,y+10,x-2,y+9);ctx.quadraticCurveTo(x-15,y+7,x-17,y-3);ctx.fill();
+  const hg=ctx.createRadialGradient(x+1,y+1,1,x,y,15);hg.addColorStop(0,"#050404");hg.addColorStop(0.6,"#1c1814");hg.addColorStop(1,"#5a5246");
+  ctx.fillStyle=hg;
+  ctx.beginPath();ctx.moveTo(x-14,y-2);ctx.quadraticCurveTo(x-8,y-9,x+2,y-7.5);ctx.quadraticCurveTo(x+13,y-6.5,x+15,y);ctx.quadraticCurveTo(x+10,y+7,x-1,y+6.5);ctx.quadraticCurveTo(x-12,y+5,x-14,y-2);ctx.fill();
+  // the old ladder leaning against the far wall, rails and rungs fading into the dark
+  ctx.lineCap="round";
+  for(let k=0;k<4;k++){
+    const t=k/3,a=0.85*(1-t*0.85);
+    const ly=y-8+t*12,lx0=x-4.5+t*1.5,lx1=x+3-t*1.5;
+    ctx.strokeStyle=`rgba(138,118,88,${a.toFixed(2)})`;ctx.lineWidth=1.1-t*0.4;
+    ctx.beginPath();ctx.moveTo(lx0,ly);ctx.lineTo(lx1,ly);ctx.stroke();
+  }
+  const rg=ctx.createLinearGradient(0,y-9,0,y+5);rg.addColorStop(0,"rgba(138,118,88,.95)");rg.addColorStop(1,"rgba(138,118,88,0)");
+  ctx.strokeStyle=rg;ctx.lineWidth=1.4;
+  ctx.beginPath();ctx.moveTo(x-5,y-10);ctx.lineTo(x-3,y+5);ctx.moveTo(x+3.5,y-10);ctx.lineTo(x+1.5,y+5);ctx.stroke();
+  // carbon dioxide: invisible in life — a faint shimmer hanging in the hole
+  const sh=0.08+0.05*Math.sin(S.t*2.2+x);
+  ctx.fillStyle=`rgba(200,220,210,${sh.toFixed(3)})`;ctx.beginPath();ctx.ellipse(x,y,15,7,0,0,7);ctx.fill();
+  // a rope barrier and a small sign
+  ctx.strokeStyle="rgba(120,96,64,.85)";ctx.lineWidth=1;
+  const posts=[[-28,-14],[-4,-22],[22,-16],[30,6],[10,22],[-20,18]];
+  ctx.beginPath();posts.forEach(([dx,dy],i)=>{const qx=x+dx,qy=y+dy;i?ctx.lineTo(qx,qy):ctx.moveTo(qx,qy);});ctx.closePath();ctx.stroke();
+  ctx.fillStyle="#5b3d22";for(const [dx,dy] of posts){ctx.beginPath();ctx.arc(x+dx,y+dy,1.6,0,7);ctx.fill();}
+  ctx.fillStyle="#5b3d22";ctx.fillRect(x+31,y-24,22,10);ctx.fillStyle="#3a2716";ctx.fillRect(x+41,y-14,2,8);
+  ctx.fillStyle="#f1e6c4";ctx.font="4.6px ChunkFive, Bevan, Georgia, serif";ctx.textAlign="center";ctx.fillText("DANGER",x+42,y-17.6);
+  ctx.restore();
+}
+
 function libertyCap(x,y){
   ctx.fillStyle="rgba(10,25,15,.22)";ctx.beginPath();ctx.ellipse(x+18,y+6,28,9,0.3,0,7);ctx.fill();
   ctx.fillStyle="#c4ab84";ctx.beginPath();ctx.ellipse(x,y,22,13,0,0,7);ctx.fill();
@@ -5338,6 +5393,7 @@ function bear(b){
   if(b.state==="idle"&&d<480&&ph<0.32){up=Math.sin(Math.min(1,ph/0.32)*Math.PI);up=Math.min(1,up*1.6);}
   b._up=(b._up||0)+(up-(b._up||0))*0.15;
   const U=b._up,K=1.14;
+  if(U>0.15){grizzlyStanding(b,key,U,K);return;}
   ctx.save();ctx.translate(b.x,b.y);
   // standing tall throws a longer shadow
   ctx.save();ctx.translate(U*7,U*11);sprShadow(key,b.a,K*(1+U*0.1),0.45-U*0.12);ctx.restore();
@@ -5680,12 +5736,12 @@ const SPECIES={
     paint(g,r,ph,pt){wolfPaint(g,r,1,pt);}},
   wolfTail:{box:[-20,-6,2,6],still:1,paint(g,r){tailPaint(g,r,{len:17,w:4.4,cols:["#7e7a72","#9b968c","#5c5852","#b0aa9e"],tip:"#1f1c19",base:"#77736b"});}},
   wolfBlackTail:{box:[-20,-6,2,6],still:1,paint(g,r){tailPaint(g,r,{len:17,w:4.4,cols:["#2a2724","#3a3632","#1a1816"],tip:"#121110",base:"#262320"});}},
-  grizzly:{head:[11,-13,35,13,14],box:[-31,-24,38,24],legs:{fx:10,hx:-16,spread:14,swing:5.5,w:6,foot:3.5,upper:"#2e2015",lower:"#2e2015",hoof:"#1a120c",claws:"#ece2c8"},
-    paint(g,r,ph,pt){grizzlyPaint(g,r,0,pt);}},
-  grizzlyBlond:{head:[11,-13,35,13,14],box:[-31,-24,38,24],legs:{fx:10,hx:-16,spread:14,swing:5.5,w:6,foot:3.5,upper:"#3a2818",lower:"#3a2818",hoof:"#1a120c",claws:"#ece2c8"},
-    paint(g,r,ph,pt){grizzlyPaint(g,r,1,pt);}},
-  grizzlyDark:{head:[11,-13,35,13,14],box:[-31,-24,38,24],legs:{fx:10,hx:-16,spread:14,swing:5.5,w:6,foot:3.5,upper:"#1e140d",lower:"#1e140d",hoof:"#1a120c",claws:"#ece2c8"},
-    paint(g,r,ph,pt){grizzlyPaint(g,r,2,pt);}},
+  grizzly:{head:[10,-12,36,12,14],box:[-30,-22,40,22],
+    paint(g,r,ph,pt){grizzlyPaint(g,r,0,pt,ph);}},
+  grizzlyBlond:{head:[10,-12,36,12,14],box:[-30,-22,40,22],
+    paint(g,r,ph,pt){grizzlyPaint(g,r,1,pt,ph);}},
+  grizzlyDark:{head:[10,-12,36,12,14],box:[-30,-22,40,22],
+    paint(g,r,ph,pt){grizzlyPaint(g,r,2,pt,ph);}},
   blackbear:{head:[9,-10,29,10,12],box:[-26,-17,30,17],legs:{fx:8,hx:-12,spread:10,swing:4.5,w:4.6,foot:2.9,upper:"#1d1915",lower:"#141110",hoof:"#100d0b",claws:"#8d8270"},
     paint(g,r,ph,pt){bearPaint(g,r,"black",pt);}},
   cub:{head:[5,-6,17,6,6.8],box:[-14,-10,17,10],legs:{fx:4.6,hx:-6.4,spread:5.6,swing:2.4,w:2.6,foot:1.6,upper:"#1f1b17",lower:"#151210",hoof:"#100d0b"},
@@ -6206,55 +6262,140 @@ function boulder(b){
   }
 }
 
-/* ---- grizzly: bigger build, two-tone coat, silver-tipped saddle, dished face ---- */
+/* ---- grizzly: one continuous silhouette, seen from above ----
+   Broad shoulders under the hump, tapering to narrower hips; a wedge-shaped head on a
+   thick neck; short rounded ears; heavy limbs whose big paws show at the four corners,
+   the front paws tipped with long pale claws. Dark legs, a lighter grizzled body. */
 const GRIZ_COATS=[
-  {base:"#6a4a2e",legs:"#2e2015",tips:"#d2b384",cols:["#4a3320","#7a5a3a","#8e6e4a","#3a281a","#5e4329"]},    // brown
-  {base:"#9a7748",legs:"#3a2818",tips:"#ecd6a4",cols:["#7a5a34","#b08c5a","#c6a46e","#5e4426","#8e6c40"]},    // blond, the classic Yellowstone grizzly
-  {base:"#4a3220",legs:"#1e140d",tips:"#bca078",cols:["#2e2014","#5a3e28","#6e4e34","#22170e","#3e2a1a"]}     // dark chocolate
+  {base:[112,80,50],dark:[52,36,22],tips:[214,186,140],legs:[40,28,18]},    // brown
+  {base:[160,124,78],dark:[96,70,42],tips:[236,214,168],legs:[58,40,24]},   // blond, the classic Yellowstone grizzly
+  {base:[78,54,34],dark:[34,22,14],tips:[184,158,120],legs:[28,19,12]}      // dark chocolate
 ];
-function grizzlyPaint(g,r,v,part){
+const rgbs=(c,a)=>a===undefined?`rgb(${c[0]|0},${c[1]|0},${c[2]|0})`:`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`;
+const mixc=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+const GRIZ_BODY=[[-25,0],[-24.5,4],[-22,8],[-17,10.6],[-10,11.6],[-3,12.4],[3,13.6],[7.5,14.2],[11,13],[13.5,10.5],[15,7.5],[16,4],[16.4,0]];
+const GRIZ_HEAD=[[11,0],[11,7.6],[14,8.8],[17.5,9.2],[21,8.6],[23.5,7.2],[25.5,5.8],[28,4.9],[30.5,4.1],[32.3,2.8],[33,0]];
+function silhouette(g,prof){
+  const top=prof.map(([x,w])=>[x,-w]),bot=prof.slice().reverse().map(([x,w])=>[x,w]);
+  smoothClosed(g,top.concat(bot));
+}
+function furStrokes(g,r,prof,n,len,cols,alpha,spread){
+  const xs=prof.map(p=>p[0]),x0=Math.min(...xs),x1=Math.max(...xs);
+  g.lineCap="round";
+  for(let i=0;i<n;i++){
+    const x=x0+r()*(x1-x0),hw=profHW(prof,x),y=(r()*2-1)*hw;
+    const a=Math.PI+(y/(hw||1))*(spread||0.55)+(r()-0.5)*0.4,l=len*(0.5+r()*0.8);
+    g.strokeStyle=cols[(r()*cols.length)|0];g.globalAlpha=alpha*(0.6+r()*0.4);g.lineWidth=0.45+r()*0.5;
+    g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke();
+  }
+  g.globalAlpha=1;
+}
+function volume(g,prof,dark,edge){
+  const xs=prof.map(p=>p[0]),x0=Math.min(...xs),x1=Math.max(...xs),H=Math.max(...prof.map(p=>p[1]));
+  const gr=g.createLinearGradient(0,-H,0,H);
+  gr.addColorStop(0,rgbs(dark,edge));gr.addColorStop(0.3,rgbs(dark,0));gr.addColorStop(0.5,"rgba(255,240,215,0.10)");
+  gr.addColorStop(0.7,rgbs(dark,0));gr.addColorStop(1,rgbs(dark,edge));
+  g.fillStyle=gr;g.fillRect(x0-2,-H-2,x1-x0+4,2*H+4);
+}
+function grizLimbs(g,C,ph){
+  // thick limbs tucked under the body; only the paws reach past the outline
+  const L=[[9,-1,0],[9,1,Math.PI],[-15,-1,Math.PI],[-15,1,0]];
+  for(const [lx,sd,off] of L){
+    const s=Math.sin(ph+off),lift=Math.max(0,Math.cos(ph+off));
+    const px=lx+s*5,py=sd*(lx>0?14.5:11.5)+sd*lift*0.6;
+    g.fillStyle=rgbs(C.legs);
+    g.beginPath();g.ellipse((lx+px)/2,sd*(lx>0?10:8),5.4,4.2,0,0,7);g.fill();      // the limb
+    g.beginPath();g.ellipse(px,py,4.4*(1-lift*0.12),3.4,0,0,7);g.fill();            // the paw
+    if(lx>0){                                                                       // long front claws
+      g.strokeStyle="rgba(214,200,170,.75)";g.lineWidth=0.6;g.lineCap="round";
+      for(let k=-1.5;k<=1.5;k++){const cy=py+k*1.2;g.beginPath();g.moveTo(px+3.6,cy);g.lineTo(px+5.1,cy+k*0.2);g.stroke();}
+    }
+  }
+}
+function grizzlyPaint(g,r,v,part,ph){
   const C=GRIZ_COATS[v||0];
+  const cols=[rgbs(C.dark),rgbs(mixc(C.base,C.dark,0.4)),rgbs(C.base),rgbs(mixc(C.base,C.tips,0.35)),rgbs(mixc(C.base,C.dark,0.7))];
   if(part!=="head"){
-    const body=[[-26,0],[-25,4.5],[-22,8.5],[-16,11],[-8,12.2],[0,13.4],[6,15],[10.5,14.6],[14,11.4],[16,5]];
-    coat(g,r,{prof:body,base:C.base,edge:0.62,wob:1.2,sheen:"rgba(0,0,0,0)",
-      pre(g,r){ // the grizzled saddle: pale-tipped fur heaviest over the shoulders and back
-        const sg=g.createLinearGradient(0,-13,0,13);
-        sg.addColorStop(0,"rgba(0,0,0,0)");sg.addColorStop(0.35,C.tips+"55");sg.addColorStop(0.5,C.tips+"88");sg.addColorStop(0.65,C.tips+"55");sg.addColorStop(1,"rgba(0,0,0,0)");
-        g.fillStyle=sg;g.fillRect(-26,-14,42,28);
-      },
-      fur:{n:760,len:3.4,w:1,curl:1.6,cols:C.cols,alpha:0.8},
-      fringe:{n:120,len:3,w:1,cols:[C.cols[0],C.cols[3],C.base]}});
-    // the shoulder hump: a ridge of long fur, shadowed behind
-    g.save();g.beginPath();g.ellipse(7.5,0,7.5,10,0,0,7);g.clip();
-    const hg=g.createRadialGradient(8,0,1,8,0,10);hg.addColorStop(0,C.tips+"90");hg.addColorStop(1,"rgba(0,0,0,0)");
-    g.fillStyle=hg;g.fillRect(-2,-12,20,24);
-    for(let i=0;i<200;i++){const x=1+r()*14,y=(r()*2-1)*9;g.strokeStyle=r()<0.5?C.tips+"55":C.cols[3]+"99";g.lineWidth=0.55;g.beginPath();g.moveTo(x,y);g.lineTo(x-2.2,y*1.08);g.stroke();}
+    grizLimbs(g,C,ph||0);
+    g.save();
+    // soft fur edge: a slightly larger blurred silhouette under the body
+    g.shadowColor=rgbs(C.dark,0.9);g.shadowBlur=2.2*SPR_RES;
+    silhouette(g,GRIZ_BODY);g.fillStyle=rgbs(C.base);g.fill();
+    g.shadowBlur=0;g.clip();
+    // legs and belly darker toward the sides; a paler grizzled saddle over the shoulders
+    const sg=g.createLinearGradient(0,-14,0,14);
+    sg.addColorStop(0,rgbs(C.dark,0.55));sg.addColorStop(0.3,rgbs(C.dark,0));sg.addColorStop(0.7,rgbs(C.dark,0));sg.addColorStop(1,rgbs(C.dark,0.55));
+    g.fillStyle=sg;g.fillRect(-26,-15,44,30);
+    const hg=g.createRadialGradient(7,0,1,6,0,13);hg.addColorStop(0,rgbs(C.tips,0.55));hg.addColorStop(1,rgbs(C.tips,0));
+    g.fillStyle=hg;g.fillRect(-8,-15,26,30);
+    furStrokes(g,r,GRIZ_BODY,1300,2.6,cols,0.55,0.6);
+    // silver-tipped guard hairs, heaviest on the hump
+    g.lineCap="round";
+    for(let i=0;i<500;i++){
+      const x=-22+r()*36,hw=profHW(GRIZ_BODY,x),y=(r()*2-1)*hw*0.85;
+      const k=Math.exp(-(((x-6)/11)**2))*0.8+0.2;
+      if(r()>k)continue;
+      g.strokeStyle=rgbs(C.tips,0.35+r()*0.35);g.lineWidth=0.35;
+      g.beginPath();g.moveTo(x,y);g.lineTo(x-1.4,y*1.03);g.stroke();
+    }
+    // the hump: a shadow just behind it gives the shoulders height
+    const hs=g.createRadialGradient(-1,0,1,-1,0,12);hs.addColorStop(0,rgbs(C.dark,0.28));hs.addColorStop(1,rgbs(C.dark,0));
+    g.fillStyle=hs;g.beginPath();g.ellipse(-2,0,5,12,0,0,7);g.fill();
+    volume(g,GRIZ_BODY,C.dark,0.4);
     g.restore();
-    g.fillStyle="rgba(20,12,6,.22)";g.beginPath();g.ellipse(-1.5,0,2.4,11,0,0,7);g.fill();
-    for(let i=0;i<360;i++){const x=-24+r()*38,hw=profHW(body,x),y=(r()*2-1)*hw*0.75;g.strokeStyle=C.tips+(r()<0.6?"38":"60");g.lineWidth=0.4;g.beginPath();g.moveTo(x,y);g.lineTo(x-0.9,y*1.02);g.stroke();}
   }
   if(part!=="body"){
-    // broad skull, dished face, small round ears set wide
-    const hp=[[13,0],[13.5,7.4],[16.5,9.4],[20.5,9.2],[23.5,7.4],[25.5,5],[28.5,3.8],[31.5,2.6],[33,0]];
-    coat(g,r,{prof:hp,base:C.base,edge:0.5,wob:0.7,
-      fur:{n:170,len:2,w:0.9,curl:1.4,spread:1.2,cols:C.cols,alpha:0.85},fringe:{n:36,len:2.2,w:0.9,cols:C.cols},
-      after(g){ // the dish: a darker brow, the face falling away to a lighter muzzle
-        const fg=g.createLinearGradient(14,0,33,0);fg.addColorStop(0,"rgba(0,0,0,0)");fg.addColorStop(0.45,"rgba(20,12,6,.28)");fg.addColorStop(0.7,"rgba(0,0,0,0)");
-        g.fillStyle=fg;g.fillRect(13,-10,21,20);
-        g.fillStyle=C.tips+"60";g.beginPath();g.ellipse(18,0,4,6.5,0,0,7);g.fill();
-      }});
+    g.save();
+    g.shadowColor=rgbs(C.dark,0.9);g.shadowBlur=1.6*SPR_RES;
+    silhouette(g,GRIZ_HEAD);g.fillStyle=rgbs(mixc(C.base,C.tips,0.1));g.fill();
+    g.shadowBlur=0;g.clip();
+    // the neck blends into the shoulders: fur running back over the seam
+    furStrokes(g,r,GRIZ_HEAD,420,1.6,cols,0.55,0.9);
+    // the dished face: darker brow, falling away to a paler muzzle
+    const fg=g.createLinearGradient(11,0,34,0);
+    fg.addColorStop(0,rgbs(C.dark,0.25));fg.addColorStop(0.35,rgbs(C.dark,0));fg.addColorStop(0.55,rgbs(C.dark,0.18));fg.addColorStop(0.75,rgbs(C.tips,0.35));fg.addColorStop(1,rgbs(C.tips,0.45));
+    g.fillStyle=fg;g.fillRect(10,-10,25,20);
+    volume(g,GRIZ_HEAD,C.dark,0.32);
+    g.restore();
+    // short rounded ears set wide on the skull
     for(const sd of [-1,1]){
-      g.fillStyle=C.legs;g.beginPath();g.ellipse(16.2,sd*9.2,2.5,2.9,sd*0.3,0,7);g.fill();
-      g.strokeStyle=C.tips+"70";g.lineWidth=0.6;g.beginPath();g.ellipse(16.2,sd*9.2,2.2,2.6,sd*0.3,0,7);g.stroke();
+      g.fillStyle=rgbs(C.dark);g.beginPath();g.ellipse(16.2,sd*8.8,2.1,2.4,sd*0.25,0,7);g.fill();
+      g.fillStyle=rgbs(mixc(C.dark,C.tips,0.3));g.beginPath();g.ellipse(16.5,sd*8.5,1,1.2,sd*0.25,0,7);g.fill();
     }
-    const mg=g.createRadialGradient(30,0,0.5,30,0,5.4);
-    mg.addColorStop(0,"#c9aa7e");mg.addColorStop(1,"rgba(150,116,78,0)");
-    g.fillStyle=mg;g.beginPath();g.ellipse(29.5,0,5.6,3.9,0,0,7);g.fill();
-    g.fillStyle="#120f0d";g.beginPath();g.ellipse(32.6,0,1.7,2.1,0,0,7);g.fill();
-    g.fillStyle="rgba(255,255,255,.28)";g.beginPath();g.ellipse(32.8,-0.6,0.5,0.8,0,0,7);g.fill();
-    g.fillStyle="rgba(20,12,6,.35)";g.beginPath();g.ellipse(22,-3.8,1.9,1.3,0,0,7);g.fill();g.beginPath();g.ellipse(22,3.8,1.9,1.3,0,0,7);g.fill();
-    eye(g,22.4,-3.8,0.75,"#3a2414");eye(g,22.4,3.8,0.75,"#3a2414");
+    // nose and eyes
+    g.fillStyle="#141010";g.beginPath();g.ellipse(32.4,0,1.8,2.4,0,0,7);g.fill();
+    g.fillStyle="rgba(255,255,255,.28)";g.beginPath();g.ellipse(32.7,-0.7,0.5,0.8,0,0,7);g.fill();
+    
+    eye(g,23.2,-3.7,0.72,"#3a2414");eye(g,23.2,3.7,0.72,"#3a2414");
   }
+}
+// Standing to look and smell: from above you mostly see head and shoulders, front legs
+// hanging, while the low sun throws the full upright silhouette across the ground.
+function grizzlyStanding(b,key,U,K){
+  const C=GRIZ_COATS[b.coat||0];
+  // the long upright shadow, cast toward the southeast: feet at the bear, head far out on the grass
+  ctx.save();ctx.translate(b.x+4,b.y+4);ctx.rotate(0.6);
+  const L=52*U*K,W=K;
+  const P2=[[0,-8],[L*0.06,-10],[L*0.3,-11],[L*0.55,-10.5],[L*0.68,-9],[L*0.74,-7.5],[L*0.78,-8.6],[L*0.82,-8.8],[L*0.84,-7.2],
+    [L*0.9,-6.4],[L*0.97,-4.5],[L*1.03,-3.2],[L*1.05,-1.6],[L*0.99,-0.6],[L*0.93,0.4],[L*0.86,1.6],
+    [L*0.82,4],[L*0.74,9.5],[L*0.7,10.5],[L*0.67,8.6],[L*0.7,4.2],[L*0.6,6.5],[L*0.42,8.5],[L*0.22,8.8],[L*0.08,9.4],[0,8]];
+  ctx.fillStyle="rgba(15,22,10,"+(0.34*U).toFixed(2)+")";
+  ctx.beginPath();P2.forEach(([x,y],k)=>k?ctx.lineTo(x,y*W):ctx.moveTo(x,y*W));ctx.closePath();ctx.fill();
+  ctx.restore();
+  // the bear itself: hindquarters hidden under the shoulders, head lifted toward you
+  ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.a);ctx.scale(K,K);
+  const sp=spr(key),sq=1-U*0.5;
+  ctx.save();ctx.scale(sq,1);ctx.drawImage(sp.frames[0],sp.x,sp.y,sp.w,sp.h);ctx.restore();
+  const hd=sp.head,hk=1+U*0.14;                              // the lifted head, a little closer to the eye
+  ctx.save();ctx.translate(hd.pv*sq,0);ctx.rotate(Math.sin(S.t*1.6)*0.22*U);ctx.scale(hk,hk);
+  ctx.drawImage(hd.cv,hd.x-hd.pv,hd.y,hd.w,hd.h);ctx.restore();
+  for(const sd of [-1,1]){                                   // forelegs hanging, paws curled
+    const fx=(14)*(1-U*0.5)+2,fy=sd*(7.5+U*1.5);
+    ctx.fillStyle=rgbs(C.legs);ctx.beginPath();ctx.ellipse(fx,fy,4.6,3.6,sd*0.3,0,7);ctx.fill();
+    ctx.strokeStyle="rgba(214,200,170,.75)";ctx.lineWidth=0.6;ctx.lineCap="round";
+    for(let k=-1.5;k<=1.5;k++){ctx.beginPath();ctx.moveTo(fx+3,fy+k*1.1);ctx.lineTo(fx+4.3,fy+k*1.2);ctx.stroke();}
+  }
+  ctx.restore();
 }
 
 /* ---- moose: deep-chested, humped, long pale legs, a long overhanging muzzle, broad palms ---- */
