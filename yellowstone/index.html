@@ -1860,12 +1860,116 @@ function drawGoldens(L,T,R,B){
   }
 }
 
+/* ---------------- Pikas: tiny haymakers of the high talus ---------------- */
+// They live only in the rock piles just below the crags. Each sits on its lookout rock
+// beside a haypile, bleats a sharp "eeep!", and ducks into the rocks when a bison comes.
+const PIKA_RIDGES=[7,8,9,0,2,4];      // Washburn, Dunraven, the Gallatins, the Absarokas, Specimen Ridge
+function seedPikas(){
+  S.pikas=[];
+  const r=mulberry(4242);
+  for(const ri of PIKA_RIDGES){
+    const G=RIDGE_GEO[ri];if(!G)continue;
+    let made=0,tries=0;
+    while(made<3&&tries++<4000){
+      const x=G.x0+r()*(G.x1-G.x0),y=G.y0+r()*(G.y1-G.y0);
+      const h=terrainH(x,y);
+      if(h<CLIFF_H-0.09||h>CLIFF_H-0.01||bisonBlocked(x,y))continue;
+      if(S.pikas.some(p=>dist(p.x,p.y,x,y)<120))continue;
+      if(typeof onWashburnTrail==="function"&&onWashburnTrail(x,y))continue;
+      const ha=r()*6.28;
+      S.pikas.push({x,y,hx:x,hy:y,a:r()*6.28,hay:[x+Math.cos(ha)*12,y+Math.sin(ha)*12],hideT:0,callT:r()*5,moveT:r()*4,trip:0,seen:false,carry:false});
+      made++;
+    }
+  }
+}
+function updatePikas(dt){
+  if(!S.pikas)seedPikas();
+  const P=S.player;
+  for(const p of S.pikas){
+    const d=dist(p.x,p.y,P.x,P.y);
+    if(d>900)continue;
+    p.callT-=dt;
+    if(p.hideT>0){
+      p.hideT-=dt;
+      if(p.hideT<=0&&d<130)p.hideT=1.5;               // still too close: stay put
+      continue;
+    }
+    if(d<120){                                         // the alarm call, then gone into the rocks
+      p.hideT=4+Math.random()*3;p.x=p.hx;p.y=p.hy;
+      if(SND.ready)SFX.pika(p.x,p.y);
+      shout(p.x,p.y-10,"EEEP!","honk");
+      continue;
+    }
+    if(p.callT<=0){
+      p.callT=4+Math.random()*7;
+      if(d<500&&SND.ready)SFX.pika(p.x,p.y);
+      if(d<420)shout(p.x,p.y-10,"eep!","talk");
+    }
+    // back and forth from the lookout rock to the haypile, a mouthful of flowers each trip
+    p.moveT-=dt;
+    if(p.moveT<=0&&!p.trip){p.trip=1;p.moveT=3+Math.random()*5;}
+    if(p.trip){
+      const tx=p.trip===1?p.hay[0]:p.hx,ty=p.trip===1?p.hay[1]:p.hy;
+      const a=Math.atan2(ty-p.y,tx-p.x);p.a=a;
+      p.x+=Math.cos(a)*40*dt;p.y+=Math.sin(a)*40*dt;
+      if(dist(p.x,p.y,tx,ty)<2){p.carry=p.trip===1?false:true;p.trip=p.trip===1?2:0;if(!p.trip)p.carry=false;}
+      if(p.trip===2)p.carry=false;
+      if(p.trip===1)p.carry=true;
+    }
+    if(!S.pikaSeen&&d<240){
+      S.pikaSeen=true;S.score+=10;
+      showWildlifeCard("American Pika","pika",
+        "That sharp “eeep!” from the rocks is a pika — a round-eared cousin of rabbits no bigger than your hoof. Pikas don't hibernate. All summer they cut grass and wildflowers and stack them into haypiles under the boulders to eat through the winter, and they can only live in cool, high talus: a few hours of summer heat can kill one, which makes them an early warning of a warming climate. (+10)");
+    }
+  }
+}
+function pikaFig(p0){
+  // drawn about 1.7x life size so you can actually spot one
+  const K=1.7,ox=p0.hx,oy=p0.hy;
+  ctx.save();ctx.translate(ox,oy);ctx.scale(K,K);ctx.translate(-ox,-oy);
+  const p={...p0,x:ox+(p0.x-ox)/K*1,y:oy+(p0.y-oy)/K*1,hay:[ox+(p0.hay[0]-ox)/K*1.25,oy+(p0.hay[1]-oy)/K*1.25]};
+  pikaFigInner(p);
+  ctx.restore();
+}
+function pikaFigInner(p){
+  const x=p.x,y=p.y;
+  // the lookout rock and the haypile beside it
+  ctx.fillStyle="rgba(20,22,16,.25)";ctx.beginPath();ctx.ellipse(p.hx+3,p.hy+4,9,5,0,0,7);ctx.fill();
+  const rg=ctx.createLinearGradient(p.hx-8,p.hy-6,p.hx+8,p.hy+6);rg.addColorStop(0,"#b2ab9c");rg.addColorStop(1,"#6d685e");
+  ctx.fillStyle=rg;ctx.beginPath();ctx.moveTo(p.hx-8,p.hy+1);ctx.lineTo(p.hx-5,p.hy-5);ctx.lineTo(p.hx+4,p.hy-6);ctx.lineTo(p.hx+9,p.hy-1);ctx.lineTo(p.hx+6,p.hy+5);ctx.lineTo(p.hx-4,p.hy+5);ctx.closePath();ctx.fill();
+  const [hx2,hy2]=p.hay;
+  ctx.fillStyle="#b8a65e";ctx.beginPath();ctx.ellipse(hx2,hy2,5,3.4,0.3,0,7);ctx.fill();
+  ctx.strokeStyle="#7c8a3e";ctx.lineWidth=0.7;ctx.lineCap="round";
+  for(let k=0;k<6;k++){const a=k*1.1;ctx.beginPath();ctx.moveTo(hx2+Math.cos(a)*1.5,hy2+Math.sin(a));ctx.lineTo(hx2+Math.cos(a)*5,hy2+Math.sin(a)*3);ctx.stroke();}
+  ctx.fillStyle="#d8a8c8";ctx.beginPath();ctx.arc(hx2+1.5,hy2-1,0.9,0,7);ctx.fill();ctx.fillStyle="#e8d468";ctx.beginPath();ctx.arc(hx2-2,hy2+0.5,0.8,0,7);ctx.fill();
+  if(p.hideT>0){
+    // tucked in the rocks: just a pair of eyes in a crack, for the sharp-eyed
+    if(p.hideT<2.5){ctx.fillStyle="#111";ctx.beginPath();ctx.arc(p.hx-1.2,p.hy+4.4,0.55,0,7);ctx.arc(p.hx+1.2,p.hy+4.4,0.55,0,7);ctx.fill();}
+    return;
+  }
+  ctx.save();ctx.translate(x,y);ctx.rotate(p.a);
+  const hop=p.trip?Math.abs(Math.sin(S.t*18))*0.6:0;
+  ctx.scale(1+hop*0.1,1);
+  ctx.fillStyle="rgba(20,22,16,.25)";ctx.beginPath();ctx.ellipse(1,2,5.5,3.6,0,0,7);ctx.fill();
+  // round body, no tail; grey-brown with a paler belly showing at the sides
+  const bg=ctx.createRadialGradient(-0.5,-0.5,0.5,0,0,5.5);bg.addColorStop(0,"#a08c74");bg.addColorStop(1,"#6e5c48");
+  ctx.fillStyle=bg;ctx.beginPath();ctx.ellipse(0,0,5,3.6,0,0,7);ctx.fill();
+  ctx.fillStyle="#86735c";ctx.beginPath();ctx.ellipse(3.6,0,2.4,2.2,0,0,7);ctx.fill();     // head
+  // big round ears with pale rims, the pika's signature
+  for(const sd of [-1,1]){ctx.fillStyle="#5a4a3a";ctx.beginPath();ctx.arc(2.6,sd*2.4,1.3,0,7);ctx.fill();
+    ctx.strokeStyle="rgba(235,225,205,.9)";ctx.lineWidth=0.4;ctx.beginPath();ctx.arc(2.6,sd*2.4,1.25,0,7);ctx.stroke();}
+  ctx.fillStyle="#111";ctx.beginPath();ctx.arc(4.4,-1,0.45,0,7);ctx.arc(4.4,1,0.45,0,7);ctx.fill();
+  if(p.carry){ctx.strokeStyle="#7c8a3e";ctx.lineWidth=0.6;ctx.beginPath();ctx.moveTo(5.5,-2);ctx.lineTo(6.5,2);ctx.moveTo(6,-1.6);ctx.lineTo(7.4,0.6);ctx.stroke();
+    ctx.fillStyle="#d8a8c8";ctx.beginPath();ctx.arc(7.2,1.2,0.7,0,7);ctx.fill();}
+  ctx.restore();
+}
+
 function resetExtras(){
   S.stamps=0; S.stampsGot={}; S.junior=false; S.safe=false; S.hazeT=0;
   S.trafficHold=false; S.trafficSeen=false;
   S.dustT=0; S.wallowT=0; S.wallowCd=0;
   S.calfHinted=false; S.sawOF=false; S.snowAmt=0; S.visitorsWarned=false;
-  S.shouts=[]; S.carCharged=false; S.goldens=null; S.goldenSeen=false;
+  S.shouts=[]; S.carCharged=false; S.goldens=null; S.goldenSeen=false; S.pikas=null; S.pikaSeen=false;
 }
 
 /* ---------------- World generation ---------------- */
@@ -3019,6 +3123,7 @@ function update(dt){
   }
 
   updateGoldens(dt);
+  updatePikas(dt);
   // --- trumpeter swans glide their pond
   for(const sw of S.swans){
     sw.x+=sw.dir*22*dt;
@@ -3331,6 +3436,7 @@ const AVATARS={
   arch:     {s:1.15, ay:6, fn:()=>rooseveltArch(0,0)},
   cap:      {s:1.5, ay:14, fn:()=>libertyCap(0,0)},
   kitchen:  {s:0.7, fn:()=>devilsKitchen(0,0)},
+  pika:     {s:3.2, fn:()=>pikaFig({x:2,y:-2,hx:-6,hy:4,a:-0.5,hay:[8,8],hideT:0,trip:0,carry:true})},
   fort:     {s:1.1, fn:()=>{fortBuilding({x:0,y:0,w:62,h:34});}},
   lookout:  {s:1.25, ay:18, fn:()=>lookoutDraw(0,0)},
   bridge:   {s:1.0, fn:()=>{ctx.fillStyle="#3f7d8c";ctx.fillRect(-60,-40,120,80);ctx.fillStyle="#b7b0a0";ctx.fillRect(-60,-14,120,28);ctx.fillStyle="#5c5f58";ctx.fillRect(-60,-9,120,18);ctx.fillStyle="#6b4a2c";ctx.fillRect(-60,-16,120,3);ctx.fillRect(-60,13,120,3);}},
@@ -3464,6 +3570,7 @@ function render(){
     if(rg[0]+m<L||rg[0]-m>R||rg[1]+m<T||rg[1]-m>B)continue;
     ridge(...rg);
   }
+  ridgeScheduler(L,T,R,B);
   drawWater("lake",L,T,R,B);
   // marsh pond off Hayden Valley — trumpeter swan water: reeds and lily pads at the rim
   if(L<2700&&R>2400&&T<3260&&B>3040){
@@ -3530,6 +3637,7 @@ function render(){
     if(bo.x<L-30||bo.x>R+30||bo.y<T-30||bo.y>B+30)continue;
     boulder(bo);
   }
+  if(L<1760&&R>1570&&T<1060&&B>910)devilsKitchen(1665,985);
   for(const r of RANGERS){
     if(r.traffic)continue;
     if(r.x<L-RANGER_SAFE||r.x>R+RANGER_SAFE||r.y<T-RANGER_SAFE||r.y>B+RANGER_SAFE)continue;
@@ -3743,6 +3851,7 @@ function render(){
   for(const sn of S.snags) if(sn.x>L-40&&sn.x<R+40&&sn.y>T-60&&sn.y<B+40) ents.push({y:sn.y,draw:()=>snag(sn)});
   for(const v of S.visitors) if(v.x>L-30&&v.x<R+30&&v.y>T-30&&v.y<B+30&&(!v.jam||v.alpha>0.05)) ents.push({y:v.y,draw:()=>visitorFig(v)});
   for(const c of S.cars) if(c.x>L-80&&c.x<R+80) ents.push({y:c.y,draw:()=>car(c)});
+  if(S.pikas)for(const p of S.pikas) if(p.hx>L-30&&p.hx<R+30&&p.hy>T-30&&p.hy<B+30) ents.push({y:p.hy,draw:()=>pikaFig(p)});
   for(const w of S.wolves) if(w.x>L-60&&w.x<R+60&&w.y>T-60&&w.y<B+60) ents.push({y:w.y,draw:()=>wolf(w)});
   for(const b0 of S.bears) if(b0.x>L-80&&b0.x<R+80&&b0.y>T-80&&b0.y<B+80) ents.push({y:b0.y,draw:()=>bear(b0)});
   for(const h of S.herd) if(h.x>L-80&&h.x<R+80&&h.y>T-80&&h.y<B+80) ents.push({y:h.y,draw:()=>herdBison(h)});
@@ -3756,7 +3865,6 @@ function render(){
   for(const sh of S.sheep) if(sh.x>L-50&&sh.x<R+50&&sh.y>T-50&&sh.y<B+50) ents.push({y:sh.y,draw:()=>sheepDraw(sh)});
   if(L<2120&&R>1920&&T<620&&B>420) ents.push({y:522,draw:()=>rooseveltArch(2020,520)});
   if(L<2120&&R>2010&&T<1060&&B>930) ents.push({y:1015,draw:()=>libertyCap(2065,1015)});
-  if(L<1760&&R>1570&&T<1060&&B>910) ents.push({y:960,draw:()=>devilsKitchen(1665,985)});
   for(const fb of FORT) if(fb.x>L-80&&fb.x<R+80&&fb.y>T-80&&fb.y<B+80) ents.push({y:fb.y+fb.h/2,draw:()=>fortBuilding(fb)});
   for(const pn of TOWER_PINNACLES) if(pn[0]>L-40&&pn[0]<R+40&&pn[1]>T-60&&pn[1]<B+40) ents.push({y:pn[1],draw:()=>pinnacle(pn)});
   if(L<2660&&R>2480&&T<2010&&B>1840) ents.push({y:1958,draw:()=>{ctx.save();ctx.translate(2570,1950);ctx.scale(1.3,1.3);lookoutDraw(0,0);ctx.restore();}});
@@ -4213,23 +4321,25 @@ function onWashburnTrail(x,y){
   return false;
 }
 function bisonBlocked(x,y){return (terrainH(x,y)>CLIFF_H&&!onWashburnTrail(x,y))||canyonWall(x,y)||dist(x,y,1665,985)<42;}
-function buildRidgeTex(x,y,len,ang,w,snow){
+function ridgeJob(x,y,len,ang,w,snow,PXq){
   const ca=Math.cos(ang),sa=Math.sin(ang);
   const ex=Math.abs(len*ca)+Math.abs(w*sa)+20,ey=Math.abs(len*sa)+Math.abs(w*ca)+20;
-  const PX=0.8,W=Math.ceil(ex*2*PX),H=Math.ceil(ey*2*PX);
+  const PX=PXq||0.8,W=Math.ceil(ex*2*PX),H=Math.ceil(ey*2*PX);
   const c=document.createElement("canvas");c.width=W;c.height=H;
   const g=c.getContext("2d"),img=g.createImageData(W,H),px=img.data;
   const G=RIDGE_GEO.find(q=>q.x===x&&q.y===y);
-  const hAt=(wx,wy)=>ridgeH(G,wx,wy);
+  const HF=new Float32Array(W*H);
+  const rowH=j=>{const wy=y-ey+(j+0.5)/PX;for(let i=0;i<W;i++)HF[j*W+i]=ridgeH(G,x-ex+(i+0.5)/PX,wy);};
+  const hg=(i,j)=>{i=i<0?0:(i>=W?W-1:i);j=j<0?0:(j>=H?H-1:j);const v=HF[j*W+i];return v<0?0:v;};
+  const st=Math.max(1,Math.round(1.6*PX)),sd=st/PX;        // slope sampled over ~1.6 world units at any resolution
   const L=[-0.55,-0.6,0.58];
-  for(let j=0;j<H;j++){
+  const rowC=j=>{
     const wy=y-ey+(j+0.5)/PX;
     for(let i=0;i<W;i++){
       const wx=x-ex+(i+0.5)/PX;
-      const h=hAt(wx,wy);
+      const h=HF[j*W+i];
       if(h<0)continue;
-      const e=2/PX;
-      const hx=(hAt(wx+e,wy)-hAt(wx-e,wy))/(2*e)*w*1.5, hy=(hAt(wx,wy+e)-hAt(wx,wy-e))/(2*e)*w*1.5;
+      const hx=(hg(i+st,j)-hg(i-st,j))/(2*sd)*w*1.5, hy=(hg(i,j+st)-hg(i,j-st))/(2*sd)*w*1.5;
       const nl=Math.hypot(hx,hy,1);
       const lam=(-hx*L[0]-hy*L[1]+L[2])/nl;              // lambert, light from the northwest
       let shade=0.8+lam*0.32;
@@ -4282,18 +4392,58 @@ function buildRidgeTex(x,y,len,ang,w,snow){
       px[o]=Math.min(255,r*shade*grain);px[o+1]=Math.min(255,gg*shade*grain);px[o+2]=Math.min(255,b*shade*grain);
       px[o+3]=h<0.05?Math.round(255*h/0.05):255;
     }
-  }
-  g.putImageData(img,0,0);
-  return {cv:c,x0:x-ex,y0:y-ey,w:ex*2,h:ey*2};
+  };
+  // resumable: heights first, then colour, a slice of rows per call so play never stalls
+  let phase=0,jr=0;
+  return {result:null,step(budget){
+    const t0=performance.now();
+    while(phase<2&&performance.now()-t0<budget){
+      for(let n=0;n<4&&phase<2;n++){
+        if(phase===0){rowH(jr++);if(jr>=H){phase=1;jr=0;}}
+        else{rowC(jr++);if(jr>=H){phase=2;g.putImageData(img,0,0);this.result={cv:c,x0:x-ex,y0:y-ey,w:ex*2,h:ey*2};}}
+      }
+    }
+    return phase===2;
+  }};
 }
+function buildRidgeTex(...a){const jb=ridgeJob(...a);jb.step(1e9);return jb.result;}
+const RIDGE_HI_PX=1.5,RIDGE_LO_PX=0.42,RIDGE_HI_MAX=6;
+let ridgeBusy=false;
 function ridge(x,y,len,ang,w,snow){
   const k=x+","+y;
-  let t=RIDGE_TEX[k];
-  if(!t){
-    // only paint when it's near the view; mountains far off-screen wait
-    t=RIDGE_TEX[k]=buildRidgeTex(x,y,len,ang,w,snow);
+  const t=RIDGE_TEX[k]||(RIDGE_TEX[k]={});
+  if(!t.lo)t.lo=buildRidgeTex(x,y,len,ang,w,snow,RIDGE_LO_PX);
+  const tx=t.hi||t.lo;
+  ctx.drawImage(tx.cv,tx.x0,tx.y0,tx.w,tx.h);
+  t.seen=S.t;
+}
+// keep the mountains around the camera painted at full resolution, a few at a time, in idle moments
+function ridgeScheduler(L,T,R,B){
+  if(ridgeBusy)return;
+  let best=null,bd=1e9;
+  for(const rg of RIDGES){
+    const k=rg[0]+","+rg[1],t=RIDGE_TEX[k];
+    if(t&&t.hi)continue;
+    const m=rg[2]+rg[4]+700;
+    if(rg[0]+m<L||rg[0]-m>R||rg[1]+m<T||rg[1]-m>B)continue;
+    const d=dist(rg[0],rg[1],(L+R)/2,(T+B)/2);
+    if(d<bd){bd=d;best=rg;}
   }
-  ctx.drawImage(t.cv,t.x0,t.y0,t.w,t.h);
+  if(!best)return;
+  ridgeBusy=true;
+  const k=best[0]+","+best[1],job=ridgeJob(...best,RIDGE_HI_PX);
+  const tick=()=>{
+    if(!job.step(7)){requestAnimationFrame(tick);return;}
+    const t=RIDGE_TEX[k]||(RIDGE_TEX[k]={});t.hi=job.result;
+    // evict the full-res copy of whichever mountain is furthest from the camera
+    const his=RIDGES.filter(r=>{const q=RIDGE_TEX[r[0]+","+r[1]];return q&&q.hi;});
+    if(his.length>RIDGE_HI_MAX){
+      his.sort((a,b2)=>dist(b2[0],b2[1],cam.x,cam.y)-dist(a[0],a[1],cam.x,cam.y));
+      delete RIDGE_TEX[his[0][0]+","+his[0][1]].hi;
+    }
+    ridgeBusy=false;
+  };
+  requestAnimationFrame(tick);
 }
 function boardwalk(pts){
   ctx.lineCap="butt";
@@ -7132,6 +7282,11 @@ const SFX={
         sndTone({type:"sawtooth",path,dur:d,delay:t,gain:(panic?0.06:0.035)*gk*p.g,attack:0.02,release:d*0.4,pan:p.pan,verb:0.15,filters:[["bandpass",fm,q]]});
     }
   },
+  pika(x,y){  // a pika's call: a short, sharp, nasal "eeep!", sometimes two
+    const p=sndPlace(x,y,420);if(p.g<0.05)return;
+    for(let i=0;i<(Math.random()<0.4?2:1);i++)
+      sndTone({type:"square",path:[[0,2500],[0.03,3300],[0.12,2700]],dur:0.13,delay:i*0.2,gain:0.03*p.g,attack:0.005,pan:p.pan,verb:0.35,filters:[["bandpass",3000,3]]});
+  },
   chatter(x,y){  // a ranger talking: a few soft, voice-like syllables
     const p=sndPlace(x,y,300);if(p.g<0.08)return;
     const base=150+Math.random()*60;
@@ -7400,12 +7555,12 @@ sndSetOn(SND.on);
   if(!ROCK_SPR.length){ buildRocks(); later(warm); return; }
   // mountains nearest the start of the trek first, so the opening view never waits
   const near=RIDGES.slice().sort((p,q)=>dist(p[0],p[1],START.x,START.y)-dist(q[0],q[1],START.x,START.y));
-  for(const rg of near.slice(0,4)){ const k=rg[0]+","+rg[1]; if(!RIDGE_TEX[k]){ RIDGE_TEX[k]=buildRidgeTex(...rg); later(warm); return; } }
+  for(const rg of near){ const k=rg[0]+","+rg[1],t=RIDGE_TEX[k]||(RIDGE_TEX[k]={}); if(!t.lo){ t.lo=buildRidgeTex(...rg,RIDGE_LO_PX); later(warm); return; } }
   if(!WATER_TILES)WATER_TILES=waterTileDefs();
   for(const t of WATER_TILES){ if(!t.cv){ paintWaterTile(t); later(warm); return; } }
   if(!CANYON_TEX){ buildCanyonTex(); later(warm); return; }
   if(S.pools)for(const pl of S.pools)if(pl.look==="terrace"&&!TERRACE_TEX[pl.name]){ buildTerraceTex(pl); later(warm); return; }
-  for(const rg of RIDGES){ const k=rg[0]+","+rg[1]; if(!RIDGE_TEX[k]){ RIDGE_TEX[k]=buildRidgeTex(...rg); later(warm); return; } }
+  for(const rg of RIDGES){ const k=rg[0]+","+rg[1],t=RIDGE_TEX[k]||(RIDGE_TEX[k]={}); if(!t.lo){ t.lo=buildRidgeTex(...rg,RIDGE_LO_PX); later(warm); return; } }
 })();
 
 /* ---------------- Trailhead snowfall: a few slow flakes, stops once play begins ---------------- */
