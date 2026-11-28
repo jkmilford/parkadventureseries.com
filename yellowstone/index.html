@@ -4172,7 +4172,7 @@ function ridgeH(G,wx,wy){
   const base=Math.pow(Math.max(0,1-q),1.25);
   const n=vnoise(u/70+seed*9,v/38)*0.6+vnoise(u/24,v/16+seed)*0.3+vnoise(u/9,v/7)*0.1;
   const gully=Math.abs(Math.sin((u+n*60)/(w*0.32)))*0.18;
-  return Math.pow(base,0.75)*(0.72+n*0.5)-gully*base*(1-base)*1.6;
+  return Math.pow(base,0.75)*(0.72+n*0.5)-gully*base*(1-base)*1.1;
 }
 function terrainH(x,y){
   let h=0;
@@ -4182,14 +4182,26 @@ function terrainH(x,y){
   }
   return h;
 }
-const CLIFF_H=0.7;                 // above this: bare talus, cliffs and snowfields — no bison
+const CLIFF_H=0.74;                 // above this: bare talus, cliffs and snowfields — no bison
 function canyonWall(x,y){
   const f=canyonF(y);
   if(f<0.25)return false;
   const d=Math.abs(x-riverX(y));
   return d>RIVER_HALF-2&&d<RIVER_HALF+CANYON_RIM*f;
 }
-function bisonBlocked(x,y){return terrainH(x,y)>CLIFF_H||canyonWall(x,y);}
+// the Mount Washburn trail climbs right to the lookout, so the summit is reachable on foot (and hoof)
+const WASHBURN_TRAIL=[[2780,2100],[2720,2060],[2690,2020],[2640,2032],[2618,1990],[2588,1965],[2572,1952]];
+function onWashburnTrail(x,y){
+  if(x<2540||x>2800||y<1920||y>2120)return false;
+  if(dist(x,y,2572,1952)<34)return true;
+  for(let i=0;i<WASHBURN_TRAIL.length-1;i++){
+    const [ax,ay]=WASHBURN_TRAIL[i],[bx,by]=WASHBURN_TRAIL[i+1],dx=bx-ax,dy=by-ay;
+    const t=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy)));
+    if(dist(x,y,ax+dx*t,ay+dy*t)<16)return true;
+  }
+  return false;
+}
+function bisonBlocked(x,y){return (terrainH(x,y)>CLIFF_H&&!onWashburnTrail(x,y))||canyonWall(x,y);}
 function buildRidgeTex(x,y,len,ang,w,snow){
   const ca=Math.cos(ang),sa=Math.sin(ang);
   const ex=Math.abs(len*ca)+Math.abs(w*sa)+20,ey=Math.abs(len*sa)+Math.abs(w*ca)+20;
@@ -4208,35 +4220,53 @@ function buildRidgeTex(x,y,len,ang,w,snow){
       const e=2/PX;
       const hx=(hAt(wx+e,wy)-hAt(wx-e,wy))/(2*e)*w*1.5, hy=(hAt(wx,wy+e)-hAt(wx,wy-e))/(2*e)*w*1.5;
       const nl=Math.hypot(hx,hy,1);
-      let shade=(-hx*L[0]-hy*L[1]+L[2])/nl;              // lambert, light from the northwest
-      shade=0.5+shade*0.75;
+      const lam=(-hx*L[0]-hy*L[1]+L[2])/nl;              // lambert, light from the northwest
+      let shade=0.8+lam*0.32;
       const o=(j*W+i)*4;
-      const tv=vnoise(wx/5.2,wy/5.2)*0.6+vnoise(wx/13,wy/13)*0.4;
       const ss=(e0,e1,v)=>{const t=Math.min(1,Math.max(0,(v-e0)/(e1-e0)));return t*t*(3-2*t);};
-      // forest density thins with height: lodgepole below, scattered whitebark pine higher up
-      const dens=1-ss(0.35,0.62,h);
-      const cover=ss(0.45-dens*0.3,0.8-dens*0.3,tv);           // how wooded this patch is
-      let r=118,gg=134,b=86;                                   // open slopes: grass and sage
-      if(h>0.5){const t=ss(0.5,0.72,h);r=r+(146-r)*t;gg=gg+(140-gg)*t;b=b+(122-b)*t;}   // to talus and rock
-      // individual conifer crowns: round, lit from the northwest, each with a shadow
-      const [c1,,ci,cj,cbx,cby]=worley(wx,wy,4.6);
-      const hc=hash2(ci*7+3,cj*11+5);
-      if(hc<cover){
-        const cr=1.7+hash2(ci+9,cj-4)*0.9;
-        if(c1<cr){
-          const lit=1.08-((wx-cbx)+(wy-cby))/cr*0.22;
-          const tone=hash2(ci-2,cj+6)<0.5;
-          r=(tone?44:54)*lit;gg=(tone?74:84)*lit;b=(tone?50:56)*lit;
-        } else if(c1<cr+1.3&&(wx-cbx)+(wy-cby)>0){r*=0.72;gg*=0.74;b*=0.72;}
-      }
-      if(snow){
-        const sn=h+(shade<0.95?0.05:0)+(vnoise(wx/14,wy/14)-0.5)*0.14;
-        const k=ss(0.84,0.93,sn);r=r+(238-r)*k;gg=gg+(242-gg)*k;b=b+(244-b)*k;
+      const gl=Math.hypot(hx,hy)+0.04;
+      const south=Math.max(-1,Math.min(1,-hy/gl));      // +1 on slopes facing south, -1 facing north
+      let r,gg,b;
+      if(h<=CLIFF_H){
+        // walkable hillside, Yellowstone-style: timber on the shady north slopes,
+        // open grass and sage on the sunny south slopes, subalpine meadow up high
+        const sage=0.5+0.5*vnoise(wx/9,wy/9);
+        r=126+18*sage;gg=142+8*sage;b=88+10*sage;                    // grass and sage
+        const hi=ss(0.46,0.66,h);
+        r=r+(150-r)*hi*0.5;gg=gg+(160-gg)*hi*0.5;b=b+(108-b)*hi*0.5; // paler subalpine meadow
+        const tv=vnoise(wx/14,wy/14)*0.65+vnoise(wx/5,wy/5)*0.35;
+        const cover=Math.max(0,Math.min(1,0.52-south*0.42+(tv-0.5)*0.9))*(1-ss(0.5,0.68,h)*0.75)*ss(0.03,0.12,h);
+        const [c1,,ci,cj,cbx,cby]=worley(wx,wy,4.4);
+        if(hash2(ci*7+3,cj*11+5)<cover){
+          const cr=1.6+hash2(ci+9,cj-4)*0.9;
+          if(c1<cr){
+            const lit=1.08-((wx-cbx)+(wy-cby))/cr*0.22,tone=hash2(ci-2,cj+6)<0.5;
+            r=(tone?48:58)*lit;gg=(tone?80:90)*lit;b=(tone?54:60)*lit;
+          } else if(c1<cr+1.2&&(wx-cbx)+(wy-cby)>0){r*=0.74;gg*=0.76;b*=0.74;}
+        }
+        // faint contour lines so a hill reads as a hill
+        const cl=(h/0.12)%1;if(h>0.08&&(cl<0.05))shade*=0.94;
+        // just under the crags: loose scree fans, still walkable
+        const sc=ss(CLIFF_H-0.07,CLIFF_H,h)*(0.5+0.5*vnoise(wx/6,wy/6));
+        if(sc>0.3){const k=Math.min(1,(sc-0.3)*1.6)*0.55;r=r+(150-r)*k;gg=gg+(146-gg)*k;b=b+(130-b)*k;}
+      } else {
+        // crags, cliffs and talus: bare rock, too steep for a bison
+        const t=ss(CLIFF_H,CLIFF_H+0.06,h);
+        const rk=0.85+vnoise(wx/3,wy/3)*0.3,crack=Math.abs(vnoise(wx/7,wy/12)-0.5)<0.04?0.7:1;
+        const tal=vnoise(wx/18,wy/18);                              // talus slopes and buff volcanic rock
+        r=(tal>0.5?132:112)*rk*crack;gg=(tal>0.5?122:106)*rk*crack;b=(tal>0.5?104:96)*rk*crack;
+        if(vnoise(wx/2.4,wy/2.4)>0.78){r*=0.8;gg*=0.8;b*=0.78;}           // boulders in the scree
+        if(t<1){r*=0.75+0.25*t;gg*=0.75+0.25*t;b*=0.75+0.25*t;}       // a dark lip marks the cliff edge
+        shade=0.6+lam*0.7;
+        if(snow){
+          const sn=h+(lam<0.55?0.06:0)+(vnoise(wx/14,wy/14)-0.5)*0.14;
+          const k=ss(0.96,1.04,sn)*0.95;r=r+(240-r)*k;gg=gg+(244-gg)*k;b=b+(247-b)*k;
+        }
       }
       // the foothills melt into the surrounding meadow
-      const edge=ss(0,0.16,h);
+      const edge=ss(0,0.14,h);
       r=127+(r-127)*edge;gg=150+(gg-150)*edge;b=98+(b-98)*edge;
-      shade=1+(shade-1)*(0.35+0.65*edge);
+      shade=1+(shade-1)*(0.3+0.7*edge);
       const grain=0.94+vnoise(wx/2.5,wy/2.5)*0.12;
       px[o]=Math.min(255,r*shade*grain);px[o+1]=Math.min(255,gg*shade*grain);px[o+2]=Math.min(255,b*shade*grain);
       px[o+3]=h<0.05?Math.round(255*h/0.05):255;
