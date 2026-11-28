@@ -290,6 +290,18 @@
   }
   @media (prefers-reduced-motion:reduce){.th-bison{animation:none}.plank-go{transition:none}}
   .th-front{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:15%;z-index:3;pointer-events:none}
+  .th-spring{position:absolute;z-index:3;right:5%;bottom:1.5%;width:min(27%,300px);height:auto;overflow:visible;pointer-events:none}
+  .geyser .gcol{transform-box:fill-box;transform-origin:50% 100%;animation:gSurge 3.2s ease-in-out infinite}
+  @keyframes gSurge{0%,100%{transform:scale(1,.9)}45%{transform:scale(1.08,1.04)}70%{transform:scale(.96,.97)}}
+  .geyser .gp{opacity:0;transform-box:fill-box;transform-origin:50% 50%;animation:gBillow 7s linear infinite}
+  .geyser .gp:nth-child(2){animation-delay:-1.4s}.geyser .gp:nth-child(3){animation-delay:-2.8s}.geyser .gp:nth-child(4){animation-delay:-4.2s}.geyser .gp:nth-child(5){animation-delay:-5.6s}
+  @keyframes gBillow{0%{opacity:0;transform:translate(0,30px) scale(.6)}15%{opacity:.95}100%{opacity:0;transform:translate(90px,-70px) scale(2.3)}}
+  .vents .vf,.hsteam .hf{opacity:0;transform-box:fill-box;transform-origin:50% 50%;animation:vRise 6s linear infinite}
+  .vents .vf:nth-child(3n+2),.hsteam .hf:nth-child(2n){animation-delay:-2s}.vents .vf:nth-child(3n),.hsteam .hf:nth-child(3){animation-delay:-4s}
+  @keyframes vRise{0%{opacity:0;transform:translate(0,0) scale(.7)}20%{opacity:.8}100%{opacity:0;transform:translate(18px,-70px) scale(2.2)}}
+  .herd use{animation:herdWalk 90s linear infinite}
+  @keyframes herdWalk{from{transform:translateX(0)}to{transform:translateX(-40px)}}
+  @media (prefers-reduced-motion:reduce){.geyser .gcol,.geyser .gp,.vents .vf,.hsteam .hf,.herd use{animation:none}.geyser .gp,.vents .vf,.hsteam .hf{opacity:.6}}
   .th-brand{position:absolute;z-index:4;top:18px;left:22px;margin:0;font-weight:700;font-size:.82rem;color:#3b4d58;letter-spacing:.01em;opacity:.8}
   .th-best{margin:8px 0 0;padding-top:7px;border-top:1px dashed #d6d0bf;font-size:.88rem;color:#55656e}
   .plume .pf{opacity:0;transform-box:fill-box;transform-origin:50% 50%;animation:steamRise 15s linear infinite}
@@ -318,6 +330,7 @@
     .th-sign>.th-notice{--r1:0deg}
     .th-brand{top:12px;left:14px;font-size:.76rem}
     .th-front{height:12%}
+    .th-spring{z-index:3;right:auto;left:1%;bottom:1%;width:30%}
 
   }
 
@@ -370,10 +383,7 @@
     <path d="M-20,760 L-20,320.5 L0.0,320.5 L13.3,325.0 L26.7,322.4 L40.0,325.0 L53.3,323.4 L66.7,311.8 L80.0,304.7 L93.3,306.3 L106.7,284.5 L120.0,267.0 L133.3,258.6 L146.7,232.9 L160.0,223.3 L173.3,210.2 L186.7,212.6 L200.0,214.1 L213.3,235.8 L226.7,257.5 L240.0,271.5 L253.3,291.0 L266.7,302.6 L280.0,301.9 L293.3,314.9 L306.7,311.8 L320.0,303.9 L333.3,293.7 L346.7,297.3 L360.0,282.8 L373.3,277.4 L386.7,271.7 L400.0,263.4 L413.3,262.9 L426.7,255.1 L440.0,263.3 L453.3,263.4 L466.7,277.3 L480.0,284.6 L493.3,281.8 L506.7,289.5 L520.0,295.8 L533.3,308.3 L546.7,298.2 L560.0,291.9 L573.3,271.1 L586.7,250.8 L600.0,221.7 L613.3,194.6 L626.7,178.3 L640.0,170.9 L653.3,181.9 L666.7,196.5 L680.0,222.5 L693.3,240.9 L706.7,252.9 L720.0,247.2 L733.3,230.8 L746.7,230.8 L760.0,229.6 L773.3,237.2 L786.7,250.4 L800.0,274.4 L813.3,287.3 L826.7,310.4 L840.0,315.3 L853.3,314.8 L866.7,311.7 L880.0,320.0 L893.3,316.7 L906.7,295.9 L920.0,294.7 L933.3,275.0 L946.7,255.0 L960.0,239.6 L973.3,230.0 L986.7,218.3 L1000.0,198.8 L1013.3,205.5 L1026.7,202.9 L1040.0,223.7 L1053.3,233.9 L1066.7,259.3 L1080.0,278.4 L1093.3,287.8 L1106.7,307.9 L1120.0,308.5 L1133.3,312.4 L1146.7,324.5 L1160.0,319.5 L1173.3,323.5 L1186.7,327.2 L1200.0,330.3 L1220,760 Z" fill="#8fa3af" opacity=".62"/>
   </g>
   <g stroke="#eef3f5" stroke-width="2.6" stroke-linecap="round" fill="none" opacity=".45" filter="url(#wcsoft)"><path d="M165.6,223.8 q3.6,16.6 7.3,33.2" /><path d="M178.5,217.1 q-1.5,29.4 -3.0,58.7" /><path d="M154.5,233.2 q-1.8,26.2 -3.5,52.3" /><path d="M662.5,197.9 q-3.9,14.9 -7.8,29.8" /><path d="M664.6,200.2 q1.4,27.0 2.8,54.0" /><path d="M647.0,182.7 q2.3,25.5 4.7,51.0" /><path d="M978.1,231.8 q-3.3,27.1 -6.6,54.3" /><path d="M1033.7,219.8 q0.4,21.0 0.8,42.0" /><path d="M1009.0,209.3 q-1.0,27.3 -2.0,54.7" /><path d="M782.5,252.3 q2.3,20.0 4.7,40.0" /><path d="M774.1,243.9 q3.1,18.6 6.1,37.2" /><path d="M762.2,236.8 q2.2,31.4 4.3,62.8" /></g>
-  <g class="plume" filter="url(#steam)" fill="#ffffff">
-    <circle class="pf" cx="600" cy="452" r="30"/><circle class="pf" cx="604" cy="452" r="32"/><circle class="pf" cx="596" cy="452" r="28"/>
-    <circle class="pf" cx="602" cy="452" r="34"/><circle class="pf" cx="598" cy="452" r="30"/><circle class="pf" cx="606" cy="452" r="28"/>
-  </g>
+  
   <g filter="url(#wc)">
     <path d="M-20,760 L-20,345.2 L0.0,345.2 L17.1,343.2 L34.3,347.9 L51.4,341.7 L68.6,345.8 L85.7,343.4 L102.9,339.2 L120.0,342.0 L137.1,334.7 L154.3,335.1 L171.4,326.6 L188.6,320.8 L205.7,317.0 L222.9,313.4 L240.0,298.7 L257.1,293.0 L274.3,292.1 L291.4,292.8 L308.6,289.5 L325.7,290.9 L342.9,302.3 L360.0,300.3 L377.1,316.7 L394.3,319.3 L411.4,325.4 L428.6,331.7 L445.7,338.8 L462.9,347.8 L480.0,344.2 L497.1,350.1 L514.3,351.9 L531.4,349.9 L548.6,352.1 L565.7,347.4 L582.9,347.5 L600.0,348.9 L617.1,353.5 L634.3,350.8 L651.4,349.4 L668.6,351.7 L685.7,349.6 L702.9,346.9 L720.0,349.8 L737.1,345.4 L754.3,335.6 L771.4,331.2 L788.6,320.5 L805.7,311.7 L822.9,296.9 L840.0,280.0 L857.1,277.2 L874.3,263.6 L891.4,267.3 L908.6,276.8 L925.7,281.1 L942.9,297.0 L960.0,305.2 L977.1,322.7 L994.3,332.5 L1011.4,336.5 L1028.6,342.3 L1045.7,336.0 L1062.9,335.5 L1080.0,326.9 L1097.1,317.6 L1114.3,309.1 L1131.4,310.6 L1148.6,315.6 L1165.7,319.6 L1182.9,331.5 L1200.0,333.9 L1220,760 Z" fill="#7d93a0" opacity=".42"/>
     <path d="M-20,760 L-20,428.8 L0.0,428.8 L20.0,425.3 L40.0,423.9 L60.0,416.3 L80.0,413.4 L100.0,411.6 L120.0,407.0 L140.0,409.5 L160.0,411.3 L180.0,414.5 L200.0,411.5 L220.0,416.3 L240.0,417.8 L260.0,426.6 L280.0,428.5 L300.0,425.5 L320.0,434.7 L340.0,435.5 L360.0,433.2 L380.0,432.5 L400.0,427.7 L420.0,424.9 L440.0,426.9 L460.0,420.9 L480.0,419.7 L500.0,418.1 L520.0,415.0 L540.0,417.8 L560.0,417.8 L580.0,422.2 L600.0,421.6 L620.0,425.3 L640.0,427.2 L660.0,431.5 L680.0,432.7 L700.0,433.5 L720.0,440.7 L740.0,441.1 L760.0,439.2 L780.0,436.3 L800.0,430.3 L820.0,425.8 L840.0,421.7 L860.0,414.9 L880.0,415.1 L900.0,407.0 L920.0,405.9 L940.0,398.4 L960.0,400.3 L980.0,398.0 L1000.0,391.3 L1020.0,394.4 L1040.0,402.6 L1060.0,402.6 L1080.0,410.9 L1100.0,410.7 L1120.0,412.6 L1140.0,421.3 L1160.0,426.3 L1180.0,425.5 L1200.0,426.8 L1220,760 Z" fill="#6c8390" opacity=".5"/>
@@ -382,6 +392,37 @@
   <path d="M-20,520 C300,505 700,512 1220,500 L1220,760 L-20,760 Z" fill="url(#field)" filter="url(#wcsoft)"/>
   <path d="M-20,548 C120,540 230,566 360,556 S520,530 640,538" fill="none" stroke="#9fb7c2" stroke-width="7" stroke-linecap="round" opacity=".75" filter="url(#wcsoft)"/>
   <path d="M-20,548 C120,540 230,566 360,556 S520,530 640,538" fill="none" stroke="#c9d8de" stroke-width="2" stroke-linecap="round" opacity=".9" transform="translate(0,-2)"/>
+  <defs>
+    <filter id="gcol" x="-80%" y="-20%" width="260%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035 0.012" numOctaves="3" seed="11" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="18" result="d"/><feGaussianBlur in="d" stdDeviation="2.2"/>
+    </filter>
+    <linearGradient id="gshade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d4dee3"/><stop offset=".55" stop-color="#f7fafb"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
+    <radialGradient id="sinter" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#f4efe2"/><stop offset=".7" stop-color="#e2d6bd"/><stop offset=".9" stop-color="#d9a066" stop-opacity=".7"/><stop offset="1" stop-color="#d9a066" stop-opacity="0"/></radialGradient>
+    <!-- a bison in side view, head low, the way they plough through snow -->
+    <symbol id="bsil" viewBox="0 0 40 24"><path d="M2,15 C1,11 3,8 6,8 C8,4 13,2 18,3 C24,3 30,5 34,8 C37,9 38,12 37,15 L36,22 L34,22 L33,16 L28,16 L27,22 L25,22 L24,16 L14,16 L13,22 L11,22 L10,15 C8,17 5,18 3,17 Z" fill="#3b2a1e"/><path d="M5,9 C4,7 5,6 6,6" stroke="#cfc4aa" stroke-width="1" fill="none"/></symbol>
+  </defs>
+  <!-- Upper Geyser Basin on the far valley floor: a sinter mound, Old Faithful in eruption, steaming vents -->
+  <g class="basin">
+    <ellipse cx="576" cy="516" rx="110" ry="12" fill="url(#sinter)"/>
+    <ellipse cx="300" cy="530" rx="70" ry="7" fill="url(#sinter)" opacity=".8"/>
+    <ellipse cx="955" cy="508" rx="70" ry="8" fill="url(#sinter)" opacity=".85"/>
+    <g class="vents" fill="#ffffff" filter="url(#steam)">
+      <circle class="vf" cx="300" cy="526" r="12"/><circle class="vf" cx="306" cy="526" r="10"/><circle class="vf" cx="296" cy="526" r="11"/>
+      <circle class="vf" cx="955" cy="504" r="15"/><circle class="vf" cx="961" cy="504" r="13"/><circle class="vf" cx="949" cy="504" r="14"/><circle class="vf" cx="957" cy="500" r="16"/>
+      <circle class="vf" cx="180" cy="534" r="9"/><circle class="vf" cx="740" cy="520" r="9"/><circle class="vf" cx="1130" cy="512" r="10"/>
+    </g>
+    <g class="geyser" transform="translate(-100,0)">
+      <path class="gcol" filter="url(#gcol)" fill="url(#gshade)" d="M672,516 C669,470 666,410 663,340 C660,270 654,200 644,150 C658,128 692,124 708,142 C698,200 690,270 686,340 C682,410 681,470 681,516 Z"/>
+      <g class="gpuffs" fill="#ffffff" filter="url(#steam)">
+        <circle class="gp" cx="674" cy="150" r="34"/><circle class="gp" cx="680" cy="140" r="30"/><circle class="gp" cx="668" cy="160" r="28"/>
+        <circle class="gp" cx="686" cy="146" r="32"/><circle class="gp" cx="676" cy="154" r="30"/>
+      </g>
+      <ellipse cx="676" cy="512" rx="26" ry="7" fill="#ffffff" opacity=".9" filter="url(#steam)"/>
+    </g>
+  </g>
+  <!-- a band of bison strung out across the valley, heading for winter range -->
+  <g class="herd"><use href="#bsil" x="800" y="660" width="30" height="18.0"/><use href="#bsil" x="836" y="666" width="26" height="15.6"/><use href="#bsil" x="868" y="658" width="32" height="19.2"/><use href="#bsil" x="905" y="668" width="22" height="13.2"/><use href="#bsil" x="930" y="662" width="28" height="16.8"/><use href="#bsil" x="968" y="670" width="24" height="14.4"/><use href="#bsil" x="1010" y="661" width="30" height="18.0"/><use href="#bsil" x="1050" y="667" width="26" height="15.6"/><use href="#bsil" x="1090" y="663" width="22" height="13.2"/></g>
   <g fill="#c8d5db" opacity=".55" filter="url(#wcsoft)">
     <ellipse cx="260" cy="640" rx="300" ry="20"/><ellipse cx="900" cy="700" rx="380" ry="26"/><ellipse cx="560" cy="610" rx="220" ry="12"/>
   </g>
@@ -396,6 +437,22 @@
         <g stroke="#7d7466" stroke-width="1.6" stroke-linecap="round" opacity=".55">
           <path d="M610,58 l-3,-22 M614,58 l2,-26 M618,58 l6,-20"/><path d="M880,66 l-4,-18 M884,66 l1,-24 M888,66 l5,-17"/><path d="M1090,48 l-3,-20 M1094,48 l2,-23"/>
           <path d="M260,60 l-3,-17 M264,60 l3,-21"/><path d="M760,62 l-2,-15 M764,62 l3,-19"/>
+        </g>
+      </svg>
+      <svg class="th-spring" viewBox="0 0 300 110" aria-hidden="true" focusable="false">
+        <defs>
+          <radialGradient id="hs" cx=".5" cy=".55" r=".5">
+            <stop offset="0" stop-color="#0d5f86"/><stop offset=".32" stop-color="#1f8fb5"/><stop offset=".5" stop-color="#5fc1c9"/>
+            <stop offset=".6" stop-color="#b9d98f"/><stop offset=".7" stop-color="#e9c75a"/><stop offset=".82" stop-color="#e08a3a"/>
+            <stop offset=".93" stop-color="#a8552a"/><stop offset="1" stop-color="#a8552a" stop-opacity="0"/>
+          </radialGradient>
+          <filter id="hsedge" x="-10%" y="-20%" width="120%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="5" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="9"/></filter>
+        </defs>
+        <ellipse cx="150" cy="78" rx="146" ry="30" fill="#e7e1d2" filter="url(#hsedge)"/>
+        <ellipse cx="150" cy="78" rx="132" ry="26" fill="url(#hs)" filter="url(#hsedge)"/>
+        <ellipse cx="138" cy="74" rx="40" ry="6" fill="#ffffff" opacity=".25"/>
+        <g class="hsteam" fill="#ffffff" filter="url(#steam)">
+          <circle class="hf" cx="120" cy="74" r="16"/><circle class="hf" cx="160" cy="76" r="18"/><circle class="hf" cx="190" cy="74" r="14"/><circle class="hf" cx="140" cy="78" r="15"/>
         </g>
       </svg>
       <canvas class="th-snow" id="th-snow" aria-hidden="true"></canvas>
@@ -6000,40 +6057,55 @@ const SFX={
   },
   munch(){for(let i=0;i<3;i++)sndNoiseHit({dur:0.05,gain:0.06,delay:i*0.085+Math.random()*0.02,filters:[["bandpass",2600+Math.random()*900,2.2]]});},
   swallow(){sndTone({path:[[0,140],[0.15,90]],dur:0.18,gain:0.06,type:"triangle",filters:[["lowpass",400]]});},
-  grunt(x,y,pitch){
-    const p=sndPlace(x,y,300),f=(pitch||1)*(74+Math.random()*10);
-    sndTone({type:"sawtooth",path:[[0,f],[0.55,f*0.78]],dur:0.6,gain:0.16*p.g,attack:0.05,release:0.35,pan:p.pan,verb:0.12,
-      filters:[["bandpass",330,3],["lowpass",900]],am:[11,0.25]});
-    sndNoiseHit({kind:"pink",dur:0.5,gain:0.04*p.g,attack:0.05,pan:p.pan,filters:[["bandpass",500,1]]});
+  grunt(x,y,pitch){  // bison talk: short, very low, creaky pig-like grunts, not moos
+    const p=sndPlace(x,y,320),k=pitch||1,f=(48+Math.random()*10)*k,d=(0.3+Math.random()*0.18)/Math.sqrt(k);
+    sndTone({type:"sawtooth",path:[[0,f*1.08],[d,f*0.86]],dur:d,gain:0.2*p.g,attack:0.03,release:d*0.6,pan:p.pan,verb:0.1,
+      am:[24+Math.random()*6,0.85],filters:[["bandpass",230*Math.sqrt(k),1.4],["lowpass",650*k]]});
+    sndNoiseHit({kind:"pink",dur:d,gain:0.05*p.g,attack:0.03,am:[24,0.7],pan:p.pan,filters:[["bandpass",320*k,1.2]]});
   },
-  bellow(){  // the herd call: a deep, rolling bull's roar
-    sndTone({type:"sawtooth",path:[[0,82],[0.35,96],[1.5,62]],dur:1.6,gain:0.28,attack:0.12,release:0.7,verb:0.35,
-      vib:[5.5,3],am:[13,0.3],filters:[["bandpass",300,2.5],["lowpass",1000]]});
-    sndTone({type:"sawtooth",path:[[0,164],[0.35,192],[1.5,124]],dur:1.6,gain:0.07,attack:0.12,release:0.7,verb:0.3,filters:[["bandpass",720,4]]});
-    sndNoiseHit({kind:"pink",dur:1.4,gain:0.06,attack:0.15,verb:0.2,filters:[["bandpass",600,0.8]]});
+  bellow(){  // a rutting bull's roar: deep and rough, rolling like distant thunder
+    const d=2.4;
+    sndTone({type:"sawtooth",path:[[0,42],[0.6,58],[1.6,54],[d,36]],dur:d,gain:0.34,attack:0.35,release:0.9,verb:0.4,
+      am:[19,0.85],filters:[["bandpass",210,1.6],["lowpass",700]]});
+    sndTone({type:"sawtooth",path:[[0,84],[0.6,116],[1.6,108],[d,72]],dur:d,gain:0.1,attack:0.35,release:0.9,verb:0.3,
+      am:[19,0.8],filters:[["bandpass",520,3]]});
+    sndNoiseHit({kind:"brown",dur:d,gain:0.22,attack:0.4,am:[19,0.8],verb:0.3,filters:[["lowpass",480]]});
+    sndNoiseHit({kind:"pink",dur:d*0.9,gain:0.05,attack:0.3,verb:0.2,filters:[["bandpass",700,0.9]]});
   },
   stampede(){
     for(let i=0;i<34;i++){const d=i*0.07+Math.random()*0.05,k=Math.sin(Math.min(1,i/34)*Math.PI);
       sndNoiseHit({kind:"brown",dur:0.14,gain:0.2*k+0.04,delay:d,filters:[["lowpass",220]],pan:(Math.random()-0.5)*1.2});
       sndTone({path:[[0,66],[0.1,42]],dur:0.12,gain:0.12*k,delay:d,pan:(Math.random()-0.5)});}
   },
-  howl(x,y,far){
-    const p=sndPlace(x,y,far?2200:700),f=330+Math.random()*80,dur=2.6+Math.random()*1.2;
-    const g=0.14*Math.max(p.g,far?0.18:0);
-    sndTone({type:"triangle",path:[[0,f],[0.55,f*1.6],[dur*0.7,f*1.5],[dur,f*1.15]],dur,gain:g,attack:0.35,release:0.9,
-      vib:[5,5],pan:p.pan,verb:far?0.9:0.55,filters:[["lowpass",far?1400:2600]]});
-    if(Math.random()<0.6)sndTone({type:"triangle",path:[[0,f*1.12],[0.6,f*1.75],[dur*0.8,f*1.6],[dur+0.3,f*1.2]],dur:dur+0.3,delay:0.9,gain:g*0.6,attack:0.4,release:1,
-      vib:[5.6,6],pan:-p.pan*0.6,verb:far?0.9:0.6,filters:[["lowpass",far?1300:2400]]});
+  howl(x,y,far){  // smooth, nearly pure tones that rise, hold and fall; others join off-pitch
+    const p=sndPlace(x,y,far?2400:800);
+    const g=0.13*Math.max(p.g,far?0.2:0);
+    const one=(f0,delay,pan,gk)=>{
+      const d=3.4+Math.random()*2;
+      const path=[[0,f0],[0.55,f0*1.42],[d*0.45,f0*1.36],[d*0.78,f0*1.24],[d,f0*0.96]];
+      const filt=[["lowpass",far?1500:3200]];
+      sndTone({path,dur:d,delay,gain:g*gk,attack:0.35,release:1.0,vib:[0.7,f0*0.018],pan,verb:far?0.95:0.6,filters:filt});
+      sndTone({path:path.map(([t,f])=>[t,f*2]),dur:d,delay,gain:g*gk*0.22,attack:0.4,release:1.0,vib:[0.7,f0*0.036],pan,verb:far?0.9:0.5,filters:filt});
+      sndTone({path:path.map(([t,f])=>[t,f*3]),dur:d,delay,gain:g*gk*0.06,attack:0.45,release:1.0,pan,verb:0.5,filters:filt});
+      sndNoiseHit({dur:d*0.8,delay:delay+0.2,gain:g*gk*0.08,attack:0.3,pan,filters:[["bandpass",f0*1.4,6]]});
+    };
+    const f0=300+Math.random()*110;
+    one(f0,0,p.pan,1);
+    // a chorus: packmates come in at other pitches, never in unison
+    if(Math.random()<0.65)one(f0*(1.18+Math.random()*0.1),0.9+Math.random()*0.8,Math.max(-1,Math.min(1,p.pan+0.35)),0.7);
+    if(Math.random()<0.4)one(f0*(0.82+Math.random()*0.06),1.8+Math.random()*1.2,Math.max(-1,Math.min(1,p.pan-0.35)),0.6);
   },
-  growl(x,y){
+  growl(x,y){  // a low, uneven rumble from the chest
     const p=sndPlace(x,y,320);
-    sndTone({type:"sawtooth",path:[[0,92],[0.9,80]],dur:0.95,gain:0.12*p.g,attack:0.08,am:[26,0.7],pan:p.pan,filters:[["bandpass",420,2],["lowpass",1100]]});
-    sndNoiseHit({kind:"pink",dur:0.9,gain:0.05*p.g,attack:0.1,am:[26,0.8],pan:p.pan,filters:[["bandpass",650,1.5]]});
+    sndTone({type:"sawtooth",path:[[0,105],[0.5,96],[1.2,88]],dur:1.2,gain:0.12*p.g,attack:0.12,release:0.4,am:[21,0.75],pan:p.pan,filters:[["bandpass",360,1.3],["lowpass",900]]});
+    sndNoiseHit({kind:"pink",dur:1.1,gain:0.07*p.g,attack:0.12,am:[17,0.8],pan:p.pan,filters:[["bandpass",420,1.2]]});
   },
-  snarl(x,y){
+  snarl(x,y){  // teeth bared: harsh, higher, ending in snaps
     const p=sndPlace(x,y,340);
-    sndNoiseHit({dur:0.55,gain:0.14*p.g,attack:0.02,am:[38,0.85],pan:p.pan,filters:[["bandpass",900,1.6,600]]});
-    sndTone({type:"sawtooth",path:[[0,150],[0.5,120]],dur:0.5,gain:0.08*p.g,am:[38,0.8],pan:p.pan,filters:[["bandpass",700,3]]});
+    sndNoiseHit({dur:0.6,gain:0.14*p.g,attack:0.03,am:[31,0.9],pan:p.pan,filters:[["bandpass",1150,1.1,800]]});
+    sndTone({type:"sawtooth",path:[[0,190],[0.55,150]],dur:0.6,gain:0.08*p.g,am:[31,0.85],pan:p.pan,filters:[["bandpass",820,2.5]]});
+    for(let i=0;i<2;i++){sndNoiseHit({dur:0.02,delay:0.62+i*0.13,gain:0.16*p.g,pan:p.pan,filters:[["highpass",1800]]});
+      sndTone({f:950,dur:0.03,delay:0.62+i*0.13,gain:0.05*p.g,pan:p.pan});}
   },
   bite(){
     sndNoiseHit({dur:0.05,gain:0.32,filters:[["highpass",2200]]});
@@ -6046,25 +6118,56 @@ const SFX={
     setTimeout(()=>SFX.grunt(S.player.x,S.player.y,1.2),120);
   },
   yelp(x,y){const p=sndPlace(x,y,380);sndTone({path:[[0,850],[0.08,1350],[0.28,650]],dur:0.3,gain:0.08*p.g,type:"triangle",pan:p.pan,verb:0.2});},
-  roar(x,y){
+  roar(x,y){  // a grizzly bluffing: explosive huffs, jaw pops, a deep growl
+    const p=sndPlace(x,y,560);
+    for(let i=0;i<2;i++)sndNoiseHit({kind:"pink",dur:0.28,delay:i*0.38,gain:0.24*p.g,attack:0.008,pan:p.pan,filters:[["lowpass",900,0.7,300]]});
+    for(let i=0;i<2;i++){const t=0.85+i*0.16;
+      sndNoiseHit({dur:0.025,delay:t,gain:0.22*p.g,pan:p.pan,filters:[["highpass",1400]]});
+      sndTone({path:[[0,700],[0.03,400]],dur:0.04,delay:t,gain:0.1*p.g,pan:p.pan});}
+    sndTone({type:"sawtooth",path:[[0,72],[0.4,84],[1.1,56]],dur:1.15,delay:1.25,gain:0.24*p.g,attack:0.08,release:0.5,am:[15,0.7],pan:p.pan,verb:0.35,
+      filters:[["bandpass",260,1.5],["lowpass",1000]]});
+    sndNoiseHit({kind:"pink",dur:1.1,delay:1.25,gain:0.1*p.g,attack:0.1,am:[15,0.7],pan:p.pan,verb:0.25,filters:[["bandpass",500,1]]});
+  },
+  bugle(x,y){  // a bull elk's bugle: a growl, a rising whistle over a raspy undertone, then chuckles
+    const p=sndPlace(x,y,1400),g=0.11*Math.max(p.g,0.14),pan=p.pan;
+    sndTone({type:"sawtooth",path:[[0,105],[0.4,130]],dur:0.45,gain:g*0.7,attack:0.06,pan,verb:0.6,am:[22,0.6],filters:[["bandpass",420,2]]});
+    const wp=[[0,720],[0.42,1650],[0.9,1820],[1.5,1760],[1.95,980]];
+    sndTone({path:wp,dur:1.95,delay:0.35,gain:g,attack:0.12,release:0.4,vib:[6,18],pan,verb:0.85,filters:[["lowpass",5000]]});
+    sndTone({path:wp.map(([t,f])=>[t,f*2]),dur:1.95,delay:0.35,gain:g*0.14,attack:0.15,release:0.4,pan,verb:0.6});
+    // biphonation: the low raspy voice under the whistle
+    sndTone({type:"sawtooth",path:[[0,140],[0.6,165],[1.6,150],[1.95,120]],dur:1.95,delay:0.35,gain:g*0.32,attack:0.15,release:0.4,am:[38,0.5],pan,verb:0.6,
+      filters:[["bandpass",520,2.5]]});
+    const n=3+(Math.random()*3|0);
+    for(let i=0;i<n;i++)sndTone({type:"sawtooth",path:[[0,135],[0.1,98]],dur:0.12,gain:g*0.6,delay:2.45+i*0.22,attack:0.01,pan,verb:0.55,
+      filters:[["bandpass",460,2]]});
+  },
+  eagle(x,y){  // surprisingly thin: "kleek, kik-ik-ik-ik-ik"
+    const p=sndPlace(x,y,800),g=0.05*Math.max(p.g,0.22);
+    sndTone({path:[[0,2900],[0.11,2550]],dur:0.13,gain:g,pan:p.pan,verb:0.4});
+    sndTone({path:[[0,2850],[0.1,2500]],dur:0.12,gain:g,delay:0.2,pan:p.pan,verb:0.4});
+    for(let i=0;i<7;i++){const t=0.42+i*0.075-i*i*0.002;sndTone({path:[[0,2700-i*70],[0.04,2350-i*60]],dur:0.05,gain:g*0.85,delay:t,pan:p.pan,verb:0.35});}
+  },
+  swan(x,y){  // the trumpeter's call: a deep, resonant, horn-like "oh-OH"
     const p=sndPlace(x,y,520);
-    sndTone({type:"sawtooth",path:[[0,78],[0.25,92],[1.3,52]],dur:1.4,gain:0.3*p.g,attack:0.06,release:0.6,am:[17,0.55],pan:p.pan,verb:0.4,
-      filters:[["bandpass",280,1.8],["lowpass",1300]]});
-    sndNoiseHit({kind:"pink",dur:1.3,gain:0.14*p.g,attack:0.08,am:[17,0.6],pan:p.pan,verb:0.3,filters:[["bandpass",750,1.1]]});
+    [[0,0.7,300],[0.36,1,330]].forEach(([t,k,f])=>{
+      sndTone({type:"sawtooth",path:[[0,f*0.96],[0.12,f*1.04],[0.3,f]],dur:0.32,gain:0.07*k*p.g,delay:t,attack:0.025,pan:p.pan,verb:0.35,
+        filters:[["bandpass",820,2],["lowpass",2200]]});
+      sndTone({type:"sawtooth",path:[[0,f*1.92],[0.3,f*2]],dur:0.32,gain:0.02*k*p.g,delay:t,attack:0.03,pan:p.pan,filters:[["bandpass",1700,3]]});
+    });
   },
-  bugle(x,y){  // a bull elk's fall bugle: rising whistle, a long scream, then grunts
-    const p=sndPlace(x,y,1300),g=0.11*Math.max(p.g,0.12);
-    sndTone({path:[[0,560],[0.5,1750],[1.4,1820],[1.8,980]],dur:1.85,gain:g,attack:0.2,release:0.4,vib:[7,22],pan:p.pan,verb:0.8,filters:[["lowpass",4200]]});
-    sndTone({path:[[0,1120],[0.5,3500],[1.4,3640],[1.8,1960]],dur:1.85,gain:g*0.18,attack:0.2,release:0.4,pan:p.pan,verb:0.6});
-    for(let i=0;i<3;i++)sndTone({type:"sawtooth",path:[[0,150],[0.12,110]],dur:0.14,gain:g*0.6,delay:1.95+i*0.24,pan:p.pan,verb:0.5,filters:[["bandpass",500,2]]});
+  raven(){  // a deep, rough croak, sometimes doubled
+    const pan=(Math.random()-0.5)*1.4,n=1+(Math.random()*3|0);
+    for(let i=0;i<n;i++){
+      sndTone({type:"sawtooth",path:[[0,230],[0.08,250],[0.24,190]],dur:0.26,gain:0.045,delay:i*0.42,attack:0.015,am:[46,0.6],pan,verb:0.5,filters:[["bandpass",720,2.2]]});
+      sndNoiseHit({dur:0.22,delay:i*0.42,gain:0.015,am:[46,0.7],pan,filters:[["bandpass",1100,2]]});
+    }
   },
-  eagle(x,y){const p=sndPlace(x,y,700);for(let i=0;i<5;i++)sndTone({path:[[0,3100-i*90],[0.05,2600-i*120]],dur:0.07,gain:0.05*Math.max(p.g,0.2),delay:i*0.1,pan:p.pan,verb:0.4});},
-  swan(x,y){const p=sndPlace(x,y,500);for(let i=0;i<2;i++)sndTone({type:"square",path:[[0,470],[0.2,440]],dur:0.24,gain:0.045*p.g,delay:i*0.32,attack:0.02,pan:p.pan,verb:0.3,filters:[["bandpass",1150,3]]});},
-  raven(){const pan=(Math.random()-0.5)*1.4;for(let i=0;i<2+(Math.random()*2|0);i++)sndTone({type:"sawtooth",path:[[0,360],[0.16,270]],dur:0.18,gain:0.035,delay:i*0.3,attack:0.01,pan,verb:0.5,filters:[["bandpass",950,3]]});},
-  meadowlark(){  // a bright, falling, flute-like phrase
-    const pan=(Math.random()-0.5)*1.6,base=2400+Math.random()*500;
-    const notes=[[1.25,0.18],[1.0,0.12],[1.12,0.1],[0.84,0.14],[0.95,0.1],[0.7,0.22]];
-    let t=0;for(const [m,d] of notes){sndTone({path:[[0,base*m*1.05],[d,base*m]],dur:d,gain:0.03,delay:t,attack:0.015,pan,verb:0.35});t+=d+0.03;}
+  meadowlark(){  // clear flute-like whistles tumbling into a quick gurgled jumble
+    const pan=(Math.random()-0.5)*1.6,base=2300+Math.random()*400;
+    let t=0;
+    for(const [m,d] of [[1.32,0.22],[1.0,0.16],[1.18,0.14]]){sndTone({path:[[0,base*m*1.06],[d,base*m*0.97]],dur:d,gain:0.032,delay:t,attack:0.02,pan,verb:0.35});t+=d+0.05;}
+    for(let i=0;i<7;i++){const m=0.8+Math.random()*0.9,d=0.035+Math.random()*0.03;
+      sndTone({path:[[0,base*m],[d,base*m*(0.85+Math.random()*0.3)]],dur:d,gain:0.026,delay:t,attack:0.005,pan,verb:0.3});t+=d+0.012;}
   },
   chickadee(){const pan=(Math.random()-0.5)*1.6;sndTone({f:3900,dur:0.25,gain:0.025,pan,verb:0.3});sndTone({f:3300,dur:0.3,gain:0.025,delay:0.3,pan,verb:0.3});},
   bloop(x,y,mud){
@@ -6090,7 +6193,19 @@ const SFX={
   card(){sndNoiseHit({dur:0.16,gain:0.035,attack:0.03,filters:[["bandpass",3200,0.8,1800]]});},
   heal(){sndTone({path:[[0,520],[0.3,780]],dur:0.45,gain:0.05,type:"triangle",verb:0.3});sndTone({path:[[0,660],[0.3,990]],dur:0.5,gain:0.04,delay:0.18,type:"triangle",verb:0.3});},
   win(){const n=[392,523.25,659.25,783.99,1046.5];n.forEach((f,i)=>sndTone({f,dur:1.6,gain:0.09,delay:i*0.16,release:1.4,verb:0.35}));setTimeout(()=>SFX.bellow(),900);},
-  lose(){[293.66,246.94,196].forEach((f,i)=>sndTone({type:"triangle",f,dur:1.2,gain:0.08,delay:i*0.35,release:1,verb:0.4,filters:[["lowpass",1200]]}));}
+  lose(){[293.66,246.94,196].forEach((f,i)=>sndTone({type:"triangle",f,dur:1.2,gain:0.08,delay:i*0.35,release:1,verb:0.4,filters:[["lowpass",1200]]}));},
+  moose(x,y){  // a bull moose: hollow, low "uh... uh... uh" grunts
+    const p=sndPlace(x,y,700);
+    for(let i=0;i<3+(Math.random()*2|0);i++)sndTone({type:"sawtooth",path:[[0,96],[0.18,78]],dur:0.22,delay:i*0.65,gain:0.1*p.g,attack:0.02,pan:p.pan,verb:0.45,
+      filters:[["bandpass",300,3],["lowpass",700]]});
+  },
+  foxBark(x,y){  // a red fox: two or three sharp, hoarse "wow" barks
+    const p=sndPlace(x,y,520);
+    for(let i=0;i<2+(Math.random()*2|0);i++){
+      sndTone({type:"sawtooth",path:[[0,620],[0.04,900],[0.13,560]],dur:0.14,delay:i*0.34,gain:0.06*p.g,attack:0.008,pan:p.pan,verb:0.35,filters:[["bandpass",1200,1.8]]});
+      sndNoiseHit({dur:0.1,delay:i*0.34,gain:0.025*p.g,pan:p.pan,filters:[["bandpass",2000,1.5]]});
+    }
+  },
 };
 
 /* ---- the per-frame director: beds follow the landscape, events follow the game ---- */
@@ -6206,6 +6321,8 @@ function sndTick(dt){
     if(S.eagle&&dist(S.eagle.x,S.eagle.y,P.x,P.y)<900)opts.push(()=>SFX.eagle(S.eagle.x,S.eagle.y),2);
     if(dist(P.x,P.y,2550,3150)<800)opts.push(()=>SFX.swan(2550,3150),2);
     if(!snowy&&!dusk&&!P.swim&&terrainH(P.x,P.y)<0.3){opts.push(()=>SFX.meadowlark(),3);opts.push(()=>SFX.chickadee(),1);}
+    if(S.moose&&dist(S.moose.x,S.moose.y,P.x,P.y)<1300)opts.push(()=>SFX.moose(S.moose.x,S.moose.y),2);
+    if(S.fox&&dist(S.fox.x,S.fox.y,P.x,P.y)<900)opts.push(()=>SFX.foxBark(S.fox.x,S.fox.y),1);
     opts.push(()=>SFX.raven(),1);
     const pick=[];for(let i=0;i<opts.length;i+=1){const o=opts[i];if(typeof o==="function"){const wgt=typeof opts[i+1]==="number"?opts[i+1]:1;for(let k=0;k<wgt;k++)pick.push(o);}}
     if(pick.length)pick[(Math.random()*pick.length)|0]();
