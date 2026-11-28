@@ -1568,12 +1568,13 @@ function updateVisitors(dt){
     if(lx===null&&dp<200){lx=P.x;ly=P.y;}
     if(v.bw){
       const b=v.bw;
-      if(dp<80){
+      if(dp<80||v.panicT>0){
         // give the bison room: back away along the boardwalk
         near=true;
         const fwd=bwPoint(b,v.s+5), back=bwPoint(b,v.s-5);
         const way=dist(fwd.x,fwd.y,P.x,P.y)>dist(back.x,back.y,P.x,P.y)?1:-1;
-        v.s+=way*36*dt; v.walk+=dt*14; v.dir=way;
+        const sp=v.panicT>0?115:36;
+        v.s+=way*sp*dt; v.walk+=dt*(v.panicT>0?24:14); v.dir=way;
         lx=P.x;ly=P.y;
       } else if(lx!==null){
         v.walk=0;
@@ -1603,11 +1604,156 @@ function updateVisitors(dt){
     toast("📸 Visitors back away and reach for their cameras. Rangers ask people to stay 25 yards from bison. (+5)");
   }
 }
+/* ---------------- People and cars react: shouts, honks, scrambles ---------------- */
+const CROWD_LINES={
+  panic:["RUN!","He's charging!","Back up, back up!","Whoa!","Get back!","MOVE!","Oh no oh no!","Watch out!","Go go go!","Aaah!"],
+  near:["Look, a bison!","Get a picture!","Too close, honey!","He's huge!","Don't pet it!","Twenty-five yards!","Wow!","Is that a buffalo?","Stay on the boardwalk!","Shh, don't scare him."],
+  geyser:["Here it goes!","Look at that!","Woo-hoo!","Get the camera!"],
+  honk:["HONK!","BEEP BEEP!","HOOOONK!","BEEP!"],
+  driver:["Move it, buddy!","Come on, come on…","Some of us have dinner reservations!","Is he ever gonna move?","Honey, get the camera!","Just go around him!"],
+  carPanic:["Whoa whoa whoa!","HEY!","Reverse! Reverse!","Not the car!","My rental!"]
+};
+const pick=a=>a[(Math.random()*a.length)|0];
+function shout(x,y,text,kind){
+  if(!S.shouts)S.shouts=[];
+  // don't stack bubbles on top of each other
+  for(const s of S.shouts)if(S.t-s.t0<s.dur&&dist(s.x,s.y,x,y)<46)return false;
+  if(S.shouts.length>10)S.shouts.shift();
+  S.shouts.push({x,y,text,kind:kind||"talk",t0:S.t,dur:kind==="honk"?1.1:Math.max(1.6,0.9+text.length*0.06)});
+  return true;
+}
+function crowdTick(dt){
+  const P=S.player;
+  S.crowdCD=Math.max(0,(S.crowdCD||0)-dt);
+  S.yellCD=Math.max(0,(S.yellCD||0)-dt);
+  const charging=P.speed>150&&!P.swim;
+  for(const v of S.visitors){
+    if(v.jam&&v.alpha<0.5)continue;
+    if(v.hx===undefined){v.hx=v.x;v.hy=v.y;}
+    v.yellT=Math.max(0,(v.yellT||0)-dt);
+    const dp=dist(v.x,v.y,P.x,P.y);
+    const toV=Math.atan2(v.y-P.y,v.x-P.x),facing=Math.cos(angDiff(toV-P.a));
+    // a charge (or a bison barging right up) sends people scrambling
+    if((charging&&dp<190&&facing>0.4)||dp<46){
+      if(!(v.panicT>0)){
+        v.panicT=2.2+Math.random()*1.4;
+        if(v.yellT<=0&&S.yellCD<=0&&shout(v.x,v.y-14,pick(CROWD_LINES.panic),"yell")){
+          v.yellT=4;S.yellCD=0.35;
+          if(SND.ready)SFX.yell(v.x,v.y,true);
+        }
+      }
+    }
+    if(v.panicT>0){
+      v.panicT-=dt;
+      v.running=true;
+      v.flashT=0;
+      if(!v.bw&&!v.jam){
+        // off the boardwalk: bolt straight away, arms up
+        const a=Math.atan2(v.y-P.y,v.x-P.x);
+        const nx=v.x+Math.cos(a)*130*dt,ny=v.y+Math.sin(a)*130*dt;
+        if(dist(nx,ny,v.hx,v.hy)<170&&!inRiver(nx,ny)&&!inLake(nx,ny)){v.x=nx;v.y=ny;}
+        v.face=a;v.walk+=dt*22;
+      }
+    } else {
+      v.running=false;
+      if(!v.bw&&!v.jam&&dist(v.x,v.y,v.hx,v.hy)>2){
+        // sheepishly drift back to where they were standing
+        const a=Math.atan2(v.hy-v.y,v.hx-v.x);
+        v.x+=Math.cos(a)*24*dt;v.y+=Math.sin(a)*24*dt;v.walk+=dt*8;
+        if(dp>200)v.face=a;
+      }
+      // chatter when a bison is close, or a geyser goes off
+      if(dp<230&&S.crowdCD<=0&&v.yellT<=0&&Math.random()<dt*0.5){
+        if(shout(v.x,v.y-14,pick(CROWD_LINES.near),"talk")){S.crowdCD=2.6;v.yellT=6;if(SND.ready)SFX.yell(v.x,v.y,false);}
+      }
+      if(v.looking&&dp>=230&&S.crowdCD<=0&&Math.random()<dt*0.08&&S.geysers.some(G=>G.active>0&&dist(v.x,v.y,G.x,G.y)<430)){
+        if(shout(v.x,v.y-14,pick(CROWD_LINES.geyser),"talk")){S.crowdCD=3;v.yellT=8;if(SND.ready)SFX.yell(v.x,v.y,false);}
+      }
+    }
+  }
+  // ---- drivers
+  for(const c of S.cars){
+    c.honkT=Math.max(0,(c.honkT||0)-dt);
+    c.bumpT=Math.max(0,(c.bumpT||0)-dt);
+    if(c.backT>0){
+      c.backT-=dt;
+      c.x-=c.dir*70*dt;c.x=Math.max(ROAD_X1+30,Math.min(ROAD_X2-30,c.x));c.y=roadY(c.x)+c.lane;
+    }
+    const d=dist(c.x,c.y,P.x,P.y);
+    // charged: the car jolts, the driver leans on the horn and throws it in reverse
+    if(charging&&d<62&&!(c.backT>0)&&!(c.chargedCD>S.t)){
+      c.chargedCD=S.t+4;c.bumpT=0.45;c.backT=0.9;c.honkT=1.2;
+      if(SND.ready)SFX.honk(c.x,c.y,true);
+      shout(c.x,c.y-18,pick(CROWD_LINES.carPanic),"yell");
+      if(!S.carCharged){S.carCharged=true;
+        toast("🚗 Every year bison dent bumpers and shove cars in Yellowstone. A charging bull can top 30 mph — drivers learn fast to give them room.");}
+      continue;
+    }
+    // stuck behind a bison: the impatient ones start honking
+    const heldByBison=c.stopped&&d<600;
+    if(heldByBison){
+      c.waitT=(c.waitT||0)+dt;
+      const patience=c.cautious?9:2.2;
+      if(c.waitT>patience&&!(c.nextHonk>S.t)){
+        c.nextHonk=S.t+(c.cautious?6:1.6+Math.random()*2.4);
+        c.honkT=0.5;
+        if(SND.ready)SFX.honk(c.x,c.y,Math.random()<0.3);
+        if(Math.random()<0.35&&c.waitT>5)shout(c.x,c.y-18,pick(CROWD_LINES.driver),"talk");
+        else shout(c.x,c.y-18,pick(CROWD_LINES.honk),"honk");
+      }
+    } else if(c.cur>40)c.waitT=0;
+  }
+}
+function drawShouts(){
+  if(!S.shouts)return;
+  for(const s of S.shouts){
+    const age=S.t-s.t0;if(age<0||age>s.dur)continue;
+    const a=Math.min(1,age/0.12,(s.dur-age)/0.3);
+    const lift=age*10;
+    const pop=age<0.12?0.7+0.3*(age/0.12):1;
+    ctx.save();
+    ctx.globalAlpha=a;
+    const big=s.kind!=="talk";
+    ctx.font=(big?"800 12px":"700 9.5px")+" 'Atkinson Hyperlegible', sans-serif";
+    const w=ctx.measureText(s.text).width+(big?14:12),h=big?18:15;
+    const x=s.x,y=s.y-lift;
+    ctx.translate(x,y);ctx.scale(pop,pop);
+    if(s.kind==="honk"){
+      // no bubble: bold letters with little sound lines, a shake to them
+      const jx=Math.sin(age*60)*0.8;
+      ctx.strokeStyle="rgba(40,30,10,.8)";ctx.lineWidth=3;ctx.lineJoin="round";ctx.textAlign="center";ctx.textBaseline="middle";
+      ctx.strokeText(s.text,jx,0);ctx.fillStyle="#ffd84a";ctx.fillText(s.text,jx,0);
+      ctx.strokeStyle="rgba(255,216,74,.9)";ctx.lineWidth=1.4;ctx.lineCap="round";
+      for(const sd of [-1,1])for(let k=0;k<3;k++){const ang=(k-1)*0.45;const r0=w/2+2,r1=w/2+7;
+        ctx.beginPath();ctx.moveTo(sd*Math.cos(ang)*r0,Math.sin(ang)*r0*0.5);ctx.lineTo(sd*Math.cos(ang)*r1,Math.sin(ang)*r1*0.5);ctx.stroke();}
+    } else {
+      // a speech bubble; yells get a spiky outline and a hot fill
+      ctx.fillStyle="rgba(20,30,36,.25)";rr(-w/2+1.5,-h-5,w,h,6);ctx.fill();
+      if(big){
+        ctx.fillStyle="#fff1b8";ctx.strokeStyle="#c0392b";ctx.lineWidth=1.4;
+        ctx.beginPath();
+        const cx=0,cy=-h/2-6.5,rx=w/2+3,ry=h/2+3,n=14;
+        for(let k=0;k<=n*2;k++){const t=k/(n*2)*Math.PI*2,rr2=k%2?1:1.18;const px=cx+Math.cos(t)*rx*rr2,py=cy+Math.sin(t)*ry*rr2;k?ctx.lineTo(px,py):ctx.moveTo(px,py);}
+        ctx.closePath();ctx.fill();ctx.stroke();
+        ctx.fillStyle="#7a1d14";
+      } else {
+        ctx.fillStyle="#fbfaf5";rr(-w/2,-h-6,w,h,6);ctx.fill();
+        ctx.beginPath();ctx.moveTo(-4,-6.5);ctx.lineTo(0,-1);ctx.lineTo(3,-6.5);ctx.closePath();ctx.fill();
+        ctx.strokeStyle="rgba(37,52,62,.3)";ctx.lineWidth=0.7;rr(-w/2,-h-6,w,h,6);ctx.stroke();
+        ctx.fillStyle="#25343e";
+      }
+      ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(s.text,0,-h/2-6);
+    }
+    ctx.restore();
+  }
+}
+
 function resetExtras(){
   S.stamps=0; S.stampsGot={}; S.junior=false; S.safe=false; S.hazeT=0;
   S.trafficHold=false; S.trafficSeen=false;
   S.dustT=0; S.wallowT=0; S.wallowCd=0;
   S.calfHinted=false; S.sawOF=false; S.snowAmt=0; S.visitorsWarned=false;
+  S.shouts=[]; S.carCharged=false;
 }
 
 /* ---------------- World generation ---------------- */
@@ -2624,6 +2770,11 @@ function update(dt){
       const toX=(TRAFFIC.x-c.x)*c.dir;
       if(toX>70&&toX<480)target=0;               // the ranger's paddle is up: queue short of the crossing
     }
+    for(const o of S.cars){                      // queue up: never drive into the car in front
+      if(o===c||o.dir!==c.dir||o.lane!==c.lane)continue;
+      const gap=(o.x-c.x)*c.dir;
+      if(gap>0&&gap<62){target=Math.min(target,o.cur*0.9);if(gap<54)target=0;}
+    }
     c.cur=lerp(c.cur,target,3*dt);               // smooth braking / pulling away
     if(c.cur>2){
       c.x+=c.cur*c.dir*dt;
@@ -2774,6 +2925,7 @@ function update(dt){
 
   // --- visitors on the boardwalks, at the overlook and at the bison jam
   updateVisitors(dt);
+  if(!S.over)crowdTick(dt);
   // steam from the fumaroles near you
   for(const f of FUMAROLES){ if(Math.random()<dt*0.9&&Math.abs(f.x-P.x)<700&&Math.abs(f.y-P.y)<600)puff(f.x+rand(-2,2),f.y-2,"#f0f0e8",1); }
 
@@ -3494,6 +3646,7 @@ function render(){
   for(const e of ents)e.draw();
   drawDust();
   rangerSpeech(L,T,R,B);
+  drawShouts();
 
   // ---- food affordance: ring the nearest tuft, prompt the player
   if(P.nearTuft&&!P.nearTuft.eaten){
@@ -4394,8 +4547,14 @@ function visitorFig(v){
     ctx.beginPath();ctx.ellipse(1+step,-3,3,2,0,0,7);ctx.fill();
     ctx.beginPath();ctx.ellipse(1-step, 3,3,2,0,0,7);ctx.fill();
   }
-  const cam=v.looking&&v.camera;
-  if(cam){                                                     // arms forward, holding up a camera or phone
+  const cam=v.looking&&v.camera&&!v.running;
+  if(v.running){                                               // arms flung up, scrambling
+    const fl=Math.sin(v.walk*1.3)*2;
+    ctx.fillStyle=v.shirt;
+    ctx.beginPath();ctx.ellipse(5+fl,-8.5,4.2,2,0.9,0,7);ctx.fill();
+    ctx.beginPath();ctx.ellipse(5-fl, 8.5,4.2,2,-0.9,0,7);ctx.fill();
+    ctx.fillStyle=v.skin;ctx.beginPath();ctx.arc(8.6+fl,-11,1.8,0,7);ctx.arc(8.6-fl,11,1.8,0,7);ctx.fill();
+  } else if(cam){                                                     // arms forward, holding up a camera or phone
     ctx.fillStyle=v.shirt;
     ctx.beginPath();ctx.ellipse(4,-5,4,2.2,0.5,0,7);ctx.fill();
     ctx.beginPath();ctx.ellipse(4, 5,4,2.2,-0.5,0,7);ctx.fill();
@@ -4941,6 +5100,7 @@ function tree(tr){
 }
 function car(c){
   ctx.save();ctx.translate(c.x,c.y);
+  if(c.bumpT>0){const k=c.bumpT/0.45;ctx.translate(Math.sin(S.t*70)*2.5*k,Math.cos(S.t*55)*1.5*k);ctx.rotate(Math.sin(S.t*40)*0.08*k);}
   ctx.fillStyle="rgba(0,0,0,.2)";
   ctx.beginPath();ctx.ellipse(2,10,24,8,0,0,7);ctx.fill();
   ctx.scale(c.dir,1);
@@ -4956,6 +5116,11 @@ function car(c){
   ctx.fillRect(21,-9,3,4);ctx.fillRect(21,5,3,4);
   ctx.fillStyle=c.stopped?"#ff4a3a":"#8a2a22";      // brake lights glow when stopped
   ctx.fillRect(-24,-9,2.6,4);ctx.fillRect(-24,5,2.6,4);
+  if(c.backT>0){ctx.fillStyle="#ffffff";ctx.fillRect(-24,-4,2.6,3);ctx.fillRect(-24,1,2.6,3);}   // reversing lights
+  if(c.honkT>0&&Math.sin(S.t*30)>0){                // flashing the headlights while leaning on the horn
+    const g=ctx.createRadialGradient(30,0,1,30,0,18);g.addColorStop(0,"rgba(255,246,190,.7)");g.addColorStop(1,"rgba(255,246,190,0)");
+    ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(32,0,18,14,0,0,7);ctx.fill();
+  }
   ctx.restore();
 }
 function rr(x,y,w,h,r){
@@ -6683,6 +6848,25 @@ const SFX={
   heal(){sndTone({path:[[0,520],[0.3,780]],dur:0.45,gain:0.05,type:"triangle",verb:0.3});sndTone({path:[[0,660],[0.3,990]],dur:0.5,gain:0.04,delay:0.18,type:"triangle",verb:0.3});},
   win(){const n=[392,523.25,659.25,783.99,1046.5];n.forEach((f,i)=>sndTone({f,dur:1.6,gain:0.09,delay:i*0.16,release:1.4,verb:0.35}));setTimeout(()=>SFX.bellow(),900);},
   lose(){[293.66,246.94,196].forEach((f,i)=>sndTone({type:"triangle",f,dur:1.2,gain:0.08,delay:i*0.35,release:1,verb:0.4,filters:[["lowpass",1200]]}));},
+  honk(x,y,long){  // a car horn: two detuned square tones, a beep or a long lean
+    const p=sndPlace(x,y,520);if(p.g<0.04)return;
+    const n=long?1:(Math.random()<0.5?2:1),d=long?0.9:0.2;
+    for(let i=0;i<n;i++)for(const f of [415,520]){
+      sndTone({type:"square",f:f*(0.98+Math.random()*0.04),dur:d,delay:i*0.28,gain:0.05*p.g,attack:0.008,release:0.04,pan:p.pan,
+        filters:[["lowpass",2200],["peaking",900,1]]});
+    }
+  },
+  yell(x,y,panic){  // a person shouting: a short vowel with formants, rising in alarm
+    const p=sndPlace(x,y,360);if(p.g<0.05)return;
+    const f0=panic?(240+Math.random()*120):(170+Math.random()*90);
+    const sy=panic?2:1+(Math.random()*3|0);
+    for(let i=0;i<sy;i++){
+      const d=panic?0.32:0.16+Math.random()*0.08,t=i*(d+0.05);
+      const path=panic?[[0,f0],[d*0.4,f0*1.3],[d,f0*1.05]]:[[0,f0],[d,f0*(0.9+Math.random()*0.25)]];
+      for(const [fm,q,gk] of [[700+Math.random()*200,4,1],[1200+Math.random()*300,5,0.6],[2500,6,0.25]])
+        sndTone({type:"sawtooth",path,dur:d,delay:t,gain:(panic?0.06:0.035)*gk*p.g,attack:0.02,release:d*0.4,pan:p.pan,verb:0.15,filters:[["bandpass",fm,q]]});
+    }
+  },
   chatter(x,y){  // a ranger talking: a few soft, voice-like syllables
     const p=sndPlace(x,y,300);if(p.g<0.08)return;
     const base=150+Math.random()*60;
