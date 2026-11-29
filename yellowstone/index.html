@@ -1846,7 +1846,7 @@ function updateGoldens(dt){
     if(!S.goldenSeen&&dist(P.x,P.y,g.x,g.y)<260){
       S.goldenSeen=true;S.score+=10;
       showWildlifeCard("Golden Eagle","golden",
-        "North America's largest bird of prey after the condor rides the thermals over Yellowstone's open valleys on wings more than seven feet across, holding them in a shallow V and barely beating them. The gold on the back of its head gives it its name. Golden eagles hunt ground squirrels, hares and marmots, and in hard winters they'll scavenge carcasses alongside the ravens. (+10)");
+        "North America's largest bird of prey after the condor rides the thermals over Yellowstone's open valleys on wings more than seven feet across, holding them in a shallow V and barely beating them. The gold on the back of its head gives it its name. Golden eagles hunt ground squirrels, hares and marmots, and in hard winters they'll scavenge carcasses alongside the ravens. (+10)",g);
     }
   }
 }
@@ -1919,7 +1919,7 @@ function updatePikas(dt){
     if(!S.pikaSeen&&d<240){
       S.pikaSeen=true;S.score+=10;
       showWildlifeCard("American Pika","pika",
-        "That sharp “eeep!” from the rocks is a pika — a round-eared cousin of rabbits no bigger than your hoof. Pikas don't hibernate. All summer they cut grass and wildflowers and stack them into haypiles under the boulders to eat through the winter, and they can only live in cool, high talus: a few hours of summer heat can kill one, which makes them an early warning of a warming climate. (+10)");
+        "That sharp “eeep!” from the rocks is a pika — a round-eared cousin of rabbits no bigger than your hoof. Pikas don't hibernate. All summer they cut grass and wildflowers and stack them into haypiles under the boulders to eat through the winter, and they can only live in cool, high talus: a few hours of summer heat can kill one, which makes them an early warning of a warming climate. (+10)",p);
     }
   }
 }
@@ -1969,7 +1969,7 @@ function resetExtras(){
   S.trafficHold=false; S.trafficSeen=false;
   S.dustT=0; S.wallowT=0; S.wallowCd=0;
   S.calfHinted=false; S.sawOF=false; S.snowAmt=0; S.visitorsWarned=false;
-  S.shouts=[]; S.carCharged=false; S.goldens=null; S.goldenSeen=false; S.pikas=null; S.pikaSeen=false;
+  S.shouts=[]; S.carCharged=false; S.goldens=null; S.goldenSeen=false; S.pikas=null; S.pikaSeen=false; S.labels=[];
 }
 
 /* ---------------- World generation ---------------- */
@@ -2615,7 +2615,7 @@ function update(dt){
           const G=S.geysers[0];
           say=(G.active>0?"“There she goes — right on schedule!” ":"“Next eruption in about "+Math.max(1,Math.ceil(G.timer))+" seconds!” ")+say;
         }
-        showCard("Ranger Station · Stamp "+S.stamps+" of "+STAMP_TOTAL,r.name,say,"ranger");
+        showCard("Ranger Station · Stamp "+S.stamps+" of "+STAMP_TOTAL,r.name,say,"ranger",r);
         S.floaties.push({x:r.x,y:r.y-60,t:0,txt:"Stamp "+S.stamps+"/"+STAMP_TOTAL,rgb:"170,220,160"});
         if(S.stamps===STAMP_TOTAL){
           S.junior=true;S.score+=150;
@@ -2701,7 +2701,7 @@ function update(dt){
           S.wolfWarned=true;S.wolfHintT=16;
           showCard("⚠ Predator Warning","Wolves!",
             "It stalks for a moment before charging — use those seconds! STOP and FACE a wolf to stand your ground, CHARGE it to drive it off, or double-tap to shake one loose up close. Wolves won't follow you into the river. Four strikes will bring you down — heal at the ❤ Lick Wounds button.",
-            "wolf");
+            "wolf",w);
         } else if(S.wolfHintT<=0){
           S.wolfHintT=16;
           toast("🐺 A wolf locks eyes and stalks low — you have seconds. Face it, or run!");
@@ -2789,7 +2789,7 @@ function update(dt){
       if(!S.mooseFactShown&&dist(P.x,P.y,M.x,M.y)<190){
         S.mooseFactShown=true;S.score+=10;
         showWildlifeCard("Bull Moose","moose",
-          "Standing up to 7 feet at the shoulder, moose are the largest members of the deer family. Yellowstone's moose haunt willow flats and marshy river bottoms like this one, often standing motionless for long stretches. Don't be fooled by the calm — a startled moose can be as dangerous as any bear, so give him room. (+10)");
+          "Standing up to 7 feet at the shoulder, moose are the largest members of the deer family. Yellowstone's moose haunt willow flats and marshy river bottoms like this one, often standing motionless for long stretches. Don't be fooled by the calm — a startled moose can be as dangerous as any bear, so give him room. (+10)",M);
       }
       if(dist(P.x,P.y,M.x,M.y)<62){
         M.state="run";M.runT=1.7;
@@ -2815,7 +2815,7 @@ function update(dt){
       if(!S.blackbearFactShown&&dist(P.x,P.y,K.x,K.y)<190){
         S.blackbearFactShown=true;S.score+=10;
         showWildlifeCard("Black Bear","blackbear",
-          "Smaller and shyer than a grizzly, black bears keep to the timber and burned forest, foraging on berries, roots, and insects rather than hunting. This one wants nothing to do with you — give him space and he'll amble on. (+10)");
+          "Smaller and shyer than a grizzly, black bears keep to the timber and burned forest, foraging on berries, roots, and insects rather than hunting. This one wants nothing to do with you — give him space and he'll amble on. (+10)",K);
       }
       if(dist(P.x,P.y,K.x,K.y)<62){
         K.state="run";K.runT=1.6;
@@ -2863,7 +2863,7 @@ function update(dt){
       if(!S.foxFactShown&&dist(P.x,P.y,X.x,X.y)<170){
         S.foxFactShown=true;S.score+=10;
         showWildlifeCard("Red Fox","fox",
-          "Yellowstone's red foxes hunt mostly by ear, cocking their head to pinpoint a mouse rustling under the sage, then leaping high and pouncing straight down nose-first. Quick, solitary, and always on the move, they want nothing to do with a bison. (+10)");
+          "Yellowstone's red foxes hunt mostly by ear, cocking their head to pinpoint a mouse rustling under the sage, then leaping high and pouncing straight down nose-first. Quick, solitary, and always on the move, they want nothing to do with a bison. (+10)",X);
       }
       X.pounceT-=dt;
       if(X.pounceT<=0)X.pounceT=rand(2.5,4.5);
@@ -3013,7 +3013,7 @@ function update(dt){
       if(dist(P.x,P.y,o.x,o.y)<160){
         S.otterFactShown=true;S.score+=10;
         showWildlifeCard("River Otters","otter",
-          "North American river otters are the park's resident acrobats — sleek members of the weasel family that can hold their breath for several minutes while chasing trout and crayfish. Look for their slides worn into muddy and snowy riverbanks: even the adults toboggan for the sheer fun of it. (+10)");
+          "North American river otters are the park's resident acrobats — sleek members of the weasel family that can hold their breath for several minutes while chasing trout and crayfish. Look for their slides worn into muddy and snowy riverbanks: even the adults toboggan for the sheer fun of it. (+10)",o);
         break;
       }
     }
@@ -3042,7 +3042,7 @@ function update(dt){
       if(dist(P.x,P.y,p.x,p.y)<210){
         S.pronghornFact=true;S.score+=10;
         showWildlifeCard("Pronghorn","pronghorn",
-          "Often called antelope, pronghorn are the fastest land animals in the Western Hemisphere — nearly 60 mph, with endurance no cheetah could match. Their huge eyes catch movement miles away across Lamar's open grass. (+10)");
+          "Often called antelope, pronghorn are the fastest land animals in the Western Hemisphere — nearly 60 mph, with endurance no cheetah could match. Their huge eyes catch movement miles away across Lamar's open grass. (+10)",p);
         break;
       }
     }
@@ -3071,7 +3071,7 @@ function update(dt){
       if(e.mam&&dist(P.x,P.y,e.x,e.y)<200){
         S.mamElkFact=true;S.score+=10;
         showWildlifeCard("Elk at Mammoth","elk",
-          "Elk lounge on Mammoth's lawns all year, napping beside the stone buildings. In the fall rut, bulls bugle and will charge cars and people, so rangers often stand watch. (+10)");
+          "Elk lounge on Mammoth's lawns all year, napping beside the stone buildings. In the fall rut, bulls bugle and will charge cars and people, so rangers often stand watch. (+10)",e);
         break;
       }
     }
@@ -3088,7 +3088,7 @@ function update(dt){
     sh.x=clamp(sh.x,60,WORLD.w-60);sh.y=clamp(sh.y,60,WORLD.h-60);
     if(!S.sheepFact&&dist(P.x,P.y,sh.x,sh.y)<220){
       S.sheepFact=true;S.score+=10;
-      showWildlifeCard("Bighorn Sheep","sheep","Bighorns climb steep, rocky slopes where predators can't follow. A ram's curled horns can weigh up to 30 pounds. (+10)");
+      showWildlifeCard("Bighorn Sheep","sheep","Bighorns climb steep, rocky slopes where predators can't follow. A ram's curled horns can weigh up to 30 pounds. (+10)",sh);
     }
   }
   if(!S.elkFact){
@@ -3097,7 +3097,7 @@ function update(dt){
       if(dist(P.x,P.y,e.x,e.y)<200){
         S.elkFact=true;S.score+=10;
         showWildlifeCard("Elk","elk",
-          "Elk are Yellowstone's most abundant large animal — tens of thousands summer in the park. Come September, the bulls' eerie bugling echoes across meadows like these as they gather harems for the rut. (+10)");
+          "Elk are Yellowstone's most abundant large animal — tens of thousands summer in the park. Come September, the bulls' eerie bugling echoes across meadows like these as they gather harems for the rut. (+10)",e);
         break;
       }
     }
@@ -3110,7 +3110,7 @@ function update(dt){
       if(!S.eagleFact&&dist(P.x,P.y,E.x,E.y)<190){
         S.eagleFact=true;S.score+=10;
         showWildlifeCard("Bald Eagle","eagle",
-          "Bald eagles nest in tall snags along Yellowstone's rivers and lakes, dropping to snatch trout with eyesight several times sharper than yours. That white head takes about five years to grow in. (+10)");
+          "Bald eagles nest in tall snags along Yellowstone's rivers and lakes, dropping to snatch trout with eyesight several times sharper than yours. That white head takes about five years to grow in. (+10)",E);
       }
       if(dist(P.x,P.y,E.x,E.y)<75){
         E.state="flying";E.a=Math.atan2(E.y-P.y,E.x-P.x)-0.4;
@@ -3135,7 +3135,7 @@ function update(dt){
       if(dist(P.x,P.y,sw.x,3150+Math.sin(sw.x*0.04)*14)<170){
         S.swanFact=true;S.score+=10;
         showWildlifeCard("Trumpeter Swans","swan",
-          "Trumpeter swans are North America's heaviest flying birds — up to 30 pounds on an 8-foot wingspan. Nearly extinct in the 1930s, they held on in the Yellowstone region's waters and slowly trumpeted their way back. (+10)");
+          "Trumpeter swans are North America's heaviest flying birds — up to 30 pounds on an 8-foot wingspan. Nearly extinct in the 1930s, they held on in the Yellowstone region's waters and slowly trumpeted their way back. (+10)",({get x(){return sw.x},get y(){return 3150+Math.sin(sw.x*0.04)*14}}));
         break;
       }
     }
@@ -3202,14 +3202,14 @@ function update(dt){
   for(const pl of S.pools){
     if(pl.name&&!S.thermalFacts[pl.name]&&dist(P.x,P.y,pl.x,pl.y)<pl.r+95){
       S.thermalFacts[pl.name]=true;S.score+=10;
-      showCard("Thermal Feature",pl.name,pl.desc+" (+10)",pl.mud?"mudpot":"spring|"+(pl.look||"paleblue"));
+      showCard("Thermal Feature",pl.name,pl.desc+" (+10)",pl.mud?"mudpot":"spring|"+(pl.look||"paleblue"),pl);
       break;
     }
   }
   for(const G of S.geysers){
     if(!S.thermalFacts[G.name]&&dist(P.x,P.y,G.x,G.y)<170){
       S.thermalFacts[G.name]=true;S.score+=10;
-      showCard("Thermal Feature",G.name,G.desc+" (+10)","geyser|"+(G.style||"mound"));
+      showCard("Thermal Feature",G.name,G.desc+" (+10)","geyser|"+(G.style||"mound"),G);
       break;
     }
   }
@@ -3223,7 +3223,7 @@ function update(dt){
   for(const lm of LANDMARKS){
     if(!S.thermalFacts[lm.name]&&dist(P.x,P.y,lm.x,lm.y)<lm.r){
       S.thermalFacts[lm.name]=true;S.score+=10;
-      showCard(lm.eyebrow,lm.name,lm.desc+" (+10)",lm.avatar);
+      showCard(lm.eyebrow,lm.name,lm.desc+" (+10)",lm.avatar,lm);
       break;
     }
   }
@@ -3235,7 +3235,7 @@ function update(dt){
   for(const f of FALLS){
     if(!S.thermalFacts[f.name]&&dist(P.x,P.y,riverX(f.y),f.y)<180){
       S.thermalFacts[f.name]=true;S.score+=10;
-      showCard("Waterfall",f.name,f.desc+" (+10)","falls");
+      showCard("Waterfall",f.name,f.desc+" (+10)","falls",{x:riverX(f.y),y:f.y});
       break;
     }
   }
@@ -3480,37 +3480,76 @@ function drawAvatar(key){
   drawAvatarOn(document.getElementById("fact-avatar"),key);
 }
 let cardTimer=null, cardQueue=[], cardShownAt=0;
-function showCard(eyebrow,title,text,species){
-  const el=$("#fact-card");
-  // if a fresh card is up, queue this one rather than clobbering it
-  if(!el.classList.contains("hidden")&&performance.now()-cardShownAt<3500){
-    cardQueue.push([eyebrow,title,text,species]);
-    return;
+// Introductions are labels in the world now, pinned to whatever they name and following it.
+const LABEL_TAGS={
+  "Golden Eagle":"Soars on seven-foot wings","American Pika":"Haymaker of the high rocks","Bull Moose":"The largest deer in the world",
+  "Black Bear":"Climbs trees, often brown or cinnamon","Red Fox":"Hears mice under the snow","River Otters":"Fishing the Yellowstone River",
+  "Pronghorn":"Fastest runner in North America","Elk at Mammoth":"Wintering on the Mammoth lawns","Bighorn Sheep":"Climbers of the steep rock",
+  "Elk":"Bulls bugle every fall","Bald Eagle":"Fishing from a riverside snag","Trumpeter Swans":"North America's largest waterfowl",
+  "Wolves!":"Face them down. Don't run."
+};
+function introLabel(title,sub,target,pts,kind){
+  if(!S.labels)S.labels=[];
+  const t=target||{x:S.player.x,y:S.player.y};
+  S.labels.push({title,sub,t,pts,kind:kind||"place",t0:S.t,dur:kind==="warn"?6:7});
+  if(S.labels.length>6)S.labels.shift();
+  if(typeof SND!=="undefined"&&SND.ready)SFX.card();
+}
+function showCard(eyebrow,title,text,species,target){
+  const pts=/\(\+(\d+)\)/.exec(text||"");
+  let sub=eyebrow;
+  if(/^Thermal/.test(eyebrow))sub=species&&species.startsWith("geyser")?"Geyser":(species==="mudpot"?"Mud pot":"Hot spring");
+  if(/^Waypoint/.test(eyebrow))sub=eyebrow;
+  if(/Warning/.test(eyebrow))sub=LABEL_TAGS[title]||"Watch out";
+  introLabel(title,sub,target,pts?pts[1]:null,/Warning/.test(eyebrow)?"warn":"place");
+}
+function hideCard(){}
+function showFact(cp,idx,_t){
+  showCard("Waypoint "+idx+" of "+CHECKPOINTS.length, cp.title, cp.fact, "bison",cp);
+}
+function showWildlifeCard(title,species,text,target){
+  const pts=/\(\+(\d+)\)/.exec(text||"");
+  introLabel(title,LABEL_TAGS[title]||"Wildlife",target,pts?pts[1]:(S.score!==undefined?"10":null),"animal");
+}
+function drawLabels(){
+  if(!S.labels)return;
+  const placed=[];
+  for(const L of S.labels){
+    const age=S.t-L.t0;if(age<0||age>L.dur)continue;
+    const a=Math.min(1,age/0.25,(L.dur-age)/0.6);
+    const tx=L.t.x,ty=L.t.y;
+    ctx.save();
+    ctx.font="15px ChunkFive, Bevan, Georgia, serif";
+    const tw=ctx.measureText(L.title.toUpperCase()).width;
+    ctx.font="700 9.5px 'Atkinson Hyperlegible', sans-serif";
+    const sw=ctx.measureText(L.sub).width;
+    const pw=L.pts?22:0;
+    const w=Math.max(tw+pw,sw)+22,h=36;
+    let lx=tx,ly=ty-(L.kind==="animal"?62:72)-(1-Math.min(1,age/0.35))*8;
+    for(const p of placed)if(Math.abs(p.x-lx)<(p.w+w)/2&&Math.abs(p.y-ly)<h+4)ly=p.y-h-6;
+    placed.push({x:lx,y:ly,w});
+    ctx.globalAlpha=a;
+    // leader line down to what it names
+    ctx.strokeStyle=L.kind==="warn"?"rgba(178,58,47,.9)":"rgba(242,225,176,.9)";ctx.lineWidth=1.4;ctx.setLineDash([3,3]);
+    ctx.beginPath();ctx.moveTo(lx,ly+h/2);ctx.lineTo(tx,ty-14);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle=L.kind==="warn"?"#b23a2f":"#f2e1b0";ctx.beginPath();ctx.arc(tx,ty-14,2.4,0,7);ctx.fill();
+    // a routed-wood tag, matching the park signs
+    ctx.fillStyle="rgba(0,0,0,.3)";rr(lx-w/2+2,ly-h/2+3,w,h,6);ctx.fill();
+    const g=ctx.createLinearGradient(0,ly-h/2,0,ly+h/2);
+    if(L.kind==="warn"){g.addColorStop(0,"#b8473a");g.addColorStop(1,"#8a2a20");}else{g.addColorStop(0,"#7a5131");g.addColorStop(1,"#5d3b22");}
+    ctx.fillStyle=g;rr(lx-w/2,ly-h/2,w,h,6);ctx.fill();
+    ctx.strokeStyle="rgba(255,220,170,.25)";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(lx-w/2+5,ly-h/2+1.5);ctx.lineTo(lx+w/2-5,ly-h/2+1.5);ctx.stroke();
+    ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.fillStyle="rgba(0,0,0,.45)";ctx.font="15px ChunkFive, Bevan, Georgia, serif";ctx.fillText(L.title.toUpperCase(),lx-pw/2,ly-6.5);
+    ctx.fillStyle="#f2e1b0";ctx.fillText(L.title.toUpperCase(),lx-pw/2,ly-7.5);
+    ctx.font="700 9.5px 'Atkinson Hyperlegible', sans-serif";ctx.fillStyle="rgba(242,225,176,.85)";ctx.fillText(L.sub,lx,ly+9);
+    if(L.pts){
+      const px=lx+tw/2-pw/2+14;
+      ctx.fillStyle="#e8a93c";rr(px-10,ly-15,20,14,7);ctx.fill();
+      ctx.fillStyle="#3a2a10";ctx.font="800 9px 'Atkinson Hyperlegible', sans-serif";ctx.fillText("+"+L.pts,px,ly-7.6);
+    }
+    ctx.restore();
   }
-  cardShownAt=performance.now();
-  $("#fact-eyebrow").textContent=eyebrow;
-  $("#fact-title").textContent=title;
-  $("#fact-text").textContent=text;
-  drawAvatar(species);
-  el.classList.add("hidden");         // restart the slide-in animation
-  void el.offsetWidth;
-  el.classList.remove("hidden");
-  clearTimeout(cardTimer);
-  cardTimer=setTimeout(hideCard,9000);
-}
-function hideCard(){
-  clearTimeout(cardTimer);
-  $("#fact-card").classList.add("hidden");
-  if(cardQueue.length){
-    const n=cardQueue.shift();
-    cardTimer=setTimeout(()=>showCard(n[0],n[1],n[2],n[3]),400);
-  }
-}
-function showFact(cp,idx){
-  showCard("Waypoint "+idx+" of "+CHECKPOINTS.length, cp.title, cp.fact, "bison");
-}
-function showWildlifeCard(title,species,text){
-  showCard("Wildlife Encounter", title, text, species);
 }
 $("#fact-btn").addEventListener("click",hideCard);
 $("#fact-card").addEventListener("click",hideCard);
@@ -3878,6 +3917,7 @@ function render(){
   drawDust();
   rangerSpeech(L,T,R,B);
   drawShouts();
+  drawLabels();
 
   // ---- food affordance: ring the nearest tuft, prompt the player
   if(P.nearTuft&&!P.nearTuft.eaten){
@@ -7532,6 +7572,7 @@ function resetGame(){
 /* ---------------- Boot ---------------- */
 $("#start-btn").addEventListener("click",()=>{
   sndInit();
+  setTimeout(()=>{const w=$("#stage-wrap");if(w&&!w.classList.contains("fs"))$("#fs-btn").click();},0);
   // paint Mammoth's terraces in the background once the world exists (one per idle slot)
   setTimeout(function warmTer(){const pl=(S.pools||[]).find(q=>q.look==="terrace"&&!TERRACE_TEX[q.name]);if(pl){buildTerraceTex(pl);setTimeout(warmTer,400);}},2500);
   $("#title-screen").classList.add("hidden");
