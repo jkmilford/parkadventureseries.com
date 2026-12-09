@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zion Games · Park Adventure Series</title>
+<meta name="description" content="Two free Zion National Park games from the Park Adventure Series: Ringtail's Zion Adventure, a 3D trip through the real canyon, and Zion Match, a landmarks and wildlife memory game.">
+<meta property="og:image" content="img/ringtails-of-zion.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f3ecdf;--card:#fbf7ef;--art:#f4ede0;--navy:#2d3a5c;--sage:#77895d;--muted:#5d6478;--rust:#d9682b;--line:#e6dccb}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Nunito,system-ui,sans-serif;color:var(--navy);background:#14223a;min-height:100vh}
+.bg{position:fixed;inset:0;z-index:-1;background:#14223a url(img/zion-night-sky.jpg) center 30%/cover no-repeat}
+.bg::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,18,36,.25) 0%,rgba(10,18,36,.1) 35%,rgba(10,18,36,.55) 100%)}
+@media (max-width:700px){.bg{background-image:url(img/zion-night-sky-sm.jpg)}}
+main{max-width:1060px;margin:0 auto;padding:clamp(30px,6vw,64px) 20px 30px;text-align:center}
+.kicker{font-weight:900;letter-spacing:.18em;text-transform:uppercase;font-size:12px;color:#ffc98a;margin:0 0 12px;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+h1{font-family:Fraunces,Georgia,serif;font-weight:900;font-size:clamp(40px,7vw,72px);line-height:1;margin:0;letter-spacing:-.01em;color:#fbf4e6;text-shadow:0 3px 24px rgba(0,0,0,.55)}
+.lead{color:#e6eccf;text-shadow:0 1px 10px rgba(0,0,0,.6);font-weight:800;font-size:clamp(17px,2.3vw,21px);margin:14px auto 36px;max-width:600px;line-height:1.45}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:26px;text-align:left}
+.gc{display:flex;flex-direction:column;background:var(--card);border:1px solid rgba(255,255,255,.4);border-radius:22px;overflow:hidden;text-decoration:none;color:inherit;
+  box-shadow:0 20px 50px rgba(0,0,0,.45);transition:transform .2s ease,box-shadow .2s ease}
+.gc:hover,.gc:focus-visible{transform:translateY(-5px);box-shadow:0 26px 54px rgba(80,60,30,.2);outline:none}
+.gc:focus-visible{box-shadow:0 0 0 4px rgba(217,104,43,.45),0 26px 54px rgba(80,60,30,.2)}
+.art{aspect-ratio:4/5;background:var(--art);display:flex;align-items:center;justify-content:center;overflow:hidden;border-bottom:1px solid var(--line)}
+.art img{width:100%;height:100%;object-fit:contain;display:block;transition:transform .5s ease}
+.gc:hover .art img{transform:scale(1.025)}
+.body{padding:20px 24px 24px;display:flex;flex-direction:column;gap:10px;flex:1}
+.tag{margin:0;font-size:12px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--rust)}
+.gc h2{font-family:Fraunces,Georgia,serif;font-weight:900;font-size:27px;margin:0;line-height:1.1}
+.d{margin:0;color:var(--muted);line-height:1.55;font-size:16px}
+.meta{list-style:none;padding:0;margin:2px 0 4px;display:flex;flex-wrap:wrap;gap:8px}
+.meta li{font-size:13px;font-weight:800;color:var(--sage);padding:5px 11px;border-radius:999px;background:#eef0e3;border:1px solid #dfe3cf}
+.btn{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:10px;padding:12px 24px;border-radius:999px;font-weight:900;font-size:17px;
+  background:var(--rust);color:#fff8ee;box-shadow:0 5px 0 #a94a17,0 10px 18px rgba(169,74,23,.25)}
+.gc:hover .btn{filter:brightness(1.06)}
+.note{margin:28px auto 0;color:#dfe4ee;font-size:14px;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+footer{text-align:center;color:#c3c9d8;text-shadow:0 1px 8px rgba(0,0,0,.6);font-size:13px;padding:6px 20px 34px}
+@media (prefers-reduced-motion:reduce){.gc,.art img{transition:none}}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+<main>
+  <p class="kicker">Park Adventure Series · Zion National Park</p>
+  <h1>Zion Games</h1>
+  <p class="lead">Two free games set in Zion National Park. Pick one to play.</p>
+  <div class="cards">
+    <a class="gc" href="ringtail.html" aria-label="Play Ringtail's Zion Adventure">
+      <div class="art"><img src="img/ringtails-of-zion.jpg" width="1000" height="1500" alt="Watercolor of two ringtails on red rock above the Virgin River at sunset, titled Ringtails of Zion"></div>
+      <div class="body">
+        <p class="tag">3D adventure</p>
+        <h2>Ringtail's Zion Adventure</h2>
+        <p class="d">Explore the real Zion Canyon by moonlight as a ringtail. Climb Angels Landing, wade the Narrows, leap between cottonwoods and earn gear like a hang glider and river tube.</p>
+        <ul class="meta"><li>Real 1:5 scale canyon</li><li>5 levels</li><li>Keyboard or touch</li></ul>
+        <span class="btn">Play <span aria-hidden="true">→</span></span>
+      </div>
+    </a>
+    <a class="gc" href="match.html" aria-label="Play Zion Match">
+      <div class="art"><img src="img/zion-match.jpg" width="1000" height="1000" alt="Zion Match: a card back and a watercolor ringtail card, Zion Landmarks and Wildlife Field Match"></div>
+      <div class="body">
+        <p class="tag">Memory card game</p>
+        <h2>Zion Match</h2>
+        <p class="d">Flip the cards, match the pair and log the fact. Collect a field note for each of Zion's landmarks and wildlife you find.</p>
+        <ul class="meta"><li>Landmarks &amp; wildlife</li><li>Easy to hard</li><li>Field notes</li></ul>
+        <span class="btn">Play <span aria-hidden="true">→</span></span>
+      </div>
+    </a>
+  </div>
+  <p class="note">The 3D adventure plays best on a computer or tablet.</p>
+</main>
+<footer>© 2026 Signal Press · Park Adventure Series</footer>
+</body>
+</html>
