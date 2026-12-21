@@ -181,6 +181,12 @@
   .strikes i.hit{background:var(--danger);border-color:#e07a6a;box-shadow:0 0 6px rgba(178,58,47,.8)}
   .strikes i.sp{display:none;border-color:rgba(233,142,160,.7)}
   .strikes i.sp.own{display:block;background:#e98ea0;box-shadow:0 0 6px rgba(233,142,160,.8)}
+  .strikes.band{gap:3px;flex-wrap:wrap;max-width:150px}
+  .strikes.band i{width:10px;height:10px;border-radius:5px 5px 3px 3px;border-color:rgba(214,176,128,.45)}
+  .strikes.band i.on{background:#a8774a;border-color:#dcb184}
+  .strikes.band i.you{background:#f2e1b0;border-color:#fff4d2}
+  .strikes.band.safe i.on{background:#7fb36f;border-color:#bfe6ad;box-shadow:0 0 5px rgba(143,201,138,.7)}
+  .bar-k.stray{color:#f0a08c}
   .strikes i.herd{border-color:rgba(232,169,60,.5)}
   .strikes i.herd.on{background:var(--gold);border-color:#f2c40f;box-shadow:0 0 6px rgba(232,169,60,.85)}
   .bar-k.safe{color:#a9e39f}
@@ -288,6 +294,25 @@
   .th-alt{color:#f4f6f5;font-size:.9rem;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(244,246,245,.55);
     background:rgba(37,52,62,.72);padding:4px 12px;border-radius:999px;margin-top:2px}
   .th-alt:hover{text-decoration-color:currentColor}
+  /* two games, two signs, side by side */
+  .th-choices{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;width:100%;margin:2px 0 4px}
+  .th-choice{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:76px;padding:12px 10px 13px;
+    border:0;border-radius:10px;cursor:pointer;text-decoration:none;color:var(--routed);font:inherit;
+    transition:transform .12s ease,filter .12s ease}
+  .th-choice::before,.th-choice::after{display:none}
+  .tc-k{font-family:"Atkinson Hyperlegible",system-ui,sans-serif;font-weight:700;font-size:.74rem;opacity:.85;letter-spacing:.01em}
+  .tc-a{font-family:Bevan,Georgia,serif;font-size:1.08rem;line-height:1.15;white-space:nowrap}
+  .tc-trek{background:
+      repeating-linear-gradient(178deg,rgba(255,255,255,.04) 0 2px,rgba(0,0,0,.05) 2px 3px,transparent 3px 9px),
+      linear-gradient(180deg,#8a5a34,#76492a 50%,#633c21);
+    box-shadow:inset 0 0 0 2px rgba(232,169,60,.55),inset 0 1px 0 rgba(255,220,170,.25),0 6px 14px rgba(28,34,38,.3)}
+  .tc-match{background:
+      repeating-linear-gradient(178deg,rgba(255,255,255,.03) 0 2px,rgba(0,0,0,.05) 2px 3px,transparent 3px 9px),
+      linear-gradient(180deg,#34505a,#2b434d 50%,#22363f);
+    box-shadow:inset 0 0 0 2px rgba(242,225,176,.28),inset 0 1px 0 rgba(255,255,255,.14),0 6px 14px rgba(28,34,38,.3)}
+  .th-choice:hover{transform:translateY(-2px);filter:brightness(1.1)}
+  .th-choice:active{transform:translateY(1px)}
+  .th-choice:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 
   @media (max-width:760px){
     .wrap:has(> .trailhead:not(.hidden)){padding:0 0 32px}
@@ -329,30 +354,28 @@
   }
   @media (prefers-reduced-motion:no-preference){
     .th-medal{animation:thArrive 1.1s cubic-bezier(.2,.7,.2,1) both}
-    .th-sign>.plank-park,.th-sign>.plank-title,.th-sign>.th-notice,.th-sign>.plank-go,.th-sign>.th-alt{animation:plankDrop .55s cubic-bezier(.3,1.4,.5,1) backwards}
+    .th-sign>.plank-park,.th-sign>.plank-title,.th-sign>.th-notice,.th-sign>.th-choices{animation:plankDrop .55s cubic-bezier(.3,1.4,.5,1) backwards}
     .th-sign>.plank-park{--r1:0deg;animation-delay:.15s}
     .th-sign>.plank-title{--r1:-1.2deg;animation-delay:.3s}
-    .th-sign>.th-notice{--r1:.8deg;animation-delay:.5s}
-    .th-sign>.plank-go{--r1:0deg;animation-delay:.7s}
-    .th-sign>.th-alt{--r1:0deg;animation-delay:.85s}
+    .th-sign>.th-choices{--r1:0deg;animation-delay:.45s}
+    .th-sign>.th-notice{--r1:.8deg;animation-delay:.65s}
     .th-posts i{animation:postRise .5s ease-out backwards}
   }
   /* phones and tablets held sideways: the start button always sits low and centred on screen */
   @media (max-width:760px), (max-height:520px) and (pointer:coarse){
-    .trailhead{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
-    .th-sign>.plank-go{position:fixed;z-index:30;left:0;right:0;margin:0 auto;bottom:calc(20px + env(safe-area-inset-bottom));
-      width:min(84vw,360px);padding:16px 26px 18px;font-size:1.35rem;text-align:center;
-      clip-path:none;border-radius:12px;box-shadow:inset 0 1px 0 rgba(255,220,170,.25),0 0 0 3px rgba(247,249,248,.9),0 10px 26px rgba(20,30,36,.45);
-      animation:startRise .6s .5s cubic-bezier(.3,1.3,.5,1) backwards}
-    .th-sign>.plank-go:hover,.th-sign>.plank-go:active{transform:translateY(1px)}
-    body:not(.at-trailhead) .th-sign>.plank-go{display:none}
+    .th-sign>.th-choices{gap:8px}
+    .th-choice{min-height:80px;box-shadow:inset 0 0 0 2px rgba(232,169,60,.5),0 0 0 3px rgba(247,249,248,.9),0 10px 26px rgba(20,30,36,.45)}
+    .tc-match{box-shadow:inset 0 0 0 2px rgba(242,225,176,.28),0 0 0 3px rgba(247,249,248,.9),0 10px 26px rgba(20,30,36,.45)}
+    .tc-a{font-size:1.12rem}
+    body:not(.at-trailhead) .th-sign>.th-choices{display:none}
+    @media (max-width:400px){.tc-a{font-size:clamp(.86rem,4.6vw,1.12rem)}.tc-k{font-size:.68rem}}
   }
   /* phones held sideways: a compact sign so the whole scene fits above the button */
   @media (max-height:520px) and (pointer:coarse) and (min-width:561px){
     .wrap:has(> .trailhead:not(.hidden)){padding:0}
     .trailhead{border-radius:0;min-height:100vh}
     .th-scene{min-height:100vh}
-    .th-sign{width:min(340px,46%);margin:0 0 0 3%;padding:10px 0 calc(92px + env(safe-area-inset-bottom));gap:6px;align-self:start}
+    .th-sign{width:min(340px,46%);margin:0 0 0 3%;padding:10px 0 14px;gap:6px;align-self:start}
     .th-posts{display:none}
     .plank-park{font-size:.72rem;padding:4px 20px}
     .plank-title{font-size:2rem}
@@ -361,10 +384,11 @@
     .th-alt{font-size:.75rem}
     .th-brand{display:none}
     .th-medal{width:min(42%,74vh);top:44%}
-    .th-sign>.plank-go{width:min(50vw,340px);padding:12px 22px 14px;font-size:1.15rem}
+    .th-choice{min-height:62px;padding:9px 10px 10px}
+    .tc-a{font-size:1.02rem}
   }
   @keyframes startRise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
-  @media (prefers-reduced-motion:reduce){.th-sign>.plank-go{animation:none}}
+  @media (prefers-reduced-motion:reduce){.th-sign>.th-choices{animation:none}.th-choice{transition:none}}
   @keyframes thArrive{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
   @keyframes plankDrop{from{opacity:0;transform:translateY(-18px) rotate(calc(var(--r1,0deg) - 4deg))}to{opacity:1;transform:rotate(var(--r1,0deg))}}
   @keyframes postRise{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
@@ -505,18 +529,21 @@
       <div class="th-posts" aria-hidden="true"><i></i><i></i></div>
       <p class="plank plank-park">Yellowstone National Park</p>
       <h1 class="plank plank-title">Bison Trek</h1>
+      <nav class="th-choices" aria-label="Choose a game">
+        <button class="plank th-choice tc-trek" id="start-btn"><span class="tc-a">Bison Trek</span><span class="tc-k">Start the migration</span></button>
+        <a class="plank th-choice tc-match" href="https://parkadventureseries.com/yellowstone/matching"><span class="tc-a">Matching Game</span><span class="tc-k">Play now</span></a>
+      </nav>
       <div class="th-notice">
         <p class="th-lede">You are a bison. Cross the park to rejoin your herd before the snow gets deep.</p>
         <ul>
           <li><b>Move</b> by dragging, or with the arrow keys.</li>
           <li><b>Follow</b> the gold flags.</li>
           <li><b>Eat</b> the glowing grass to keep your energy up.</li>
-          <li><b>Face</b> wolves. <b>Run</b> from bears.</li>
+          <li><b>Face</b> wolves, and <b>stick</b> with your herd.</li>
+          <li><b>Run</b> from bears.</li>
         </ul>
         <p class="th-best" id="th-best" hidden></p>
       </div>
-      <button class="plank plank-go" id="start-btn">Start the migration</button>
-      <a class="th-alt" href="https://parkadventureseries.com/yellowstone/matching">Or play the matching game</a>
     </div>
   </section>
 
@@ -531,6 +558,8 @@
           <div class="bar energy" id="energy-bar" data-lvl="ok" role="meter" aria-label="Energy" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span id="energy-fill"></span></div>
           <span class="bar-k">Predator strikes</span>
           <div class="strikes" id="strike-pips" title="Three predator strikes and it's over"><i></i><i></i><i></i><i class="sp"></i></div>
+          <span class="bar-k" id="band-label">Your herd</span>
+          <div class="strikes band" id="band-pips" title="Bison close beside you — a herd of five or more keeps wolves off"></div>
           <span class="bar-k">Herd call</span>
           <div class="strikes meter" id="herd-pips" title="Stampede charges available"></div>
           <span class="bar-k">Lick wounds</span>
@@ -2674,6 +2703,17 @@ function update(dt){
       }
     }
   }
+  // herd strength: herdmates close enough to stand with you (calves count half).
+  // Wolves test a herd and pick off stragglers; a big, tight herd is rarely worth the risk.
+  {
+    let n=0;
+    for(const c of S.companions){c.near=dist(c.x,c.y,P.x,P.y)<260;if(c.near)n+=c.calf?0.5:1;}
+    S.herdN=n;
+    S.straggler=n===0&&S.companions.length>=2;
+  }
+  const HN=S.herdN, herdSafe=HN>=4;                        // a herd of five or more: wolves won't commit
+  const wolfDetect=S.straggler?440:380-22*Math.min(HN,6);  // they notice a lone bison sooner
+  const stalkRate=S.straggler?1.4:herdSafe?2.2:1/(1+0.18*HN); // hesitate longer before a crowd; a big herd is a quick no
   for(const w of S.wolves){
     w.cool=Math.max(0,w.cool-dt);
     const wox=w.x, woy=w.y; // wolves will not enter the river
@@ -2695,7 +2735,7 @@ function update(dt){
       w.state="flee"; w.waryT=0;
       w.a=toWolf;
       w.x+=Math.cos(w.a)*300*dt; w.y+=Math.sin(w.a)*300*dt;
-    } else if(dp<380 && dist(w.x,w.y,w.hx,w.hy)<760 && !P.swim && !S.safe){
+    } else if(dp<wolfDetect && dist(w.x,w.y,w.hx,w.hy)<760 && !P.swim && !S.safe){
       if(standingGround){
         // wary: circle at a respectful distance, then think better of it
         w.state="wary"; w.waryT+=dt;
@@ -2704,7 +2744,7 @@ function update(dt){
         const vy= ux*w.spin*72 + uy*(215-dp)*1.4;
         w.x+=vx*dt; w.y+=vy*dt;
         w.a=Math.atan2(P.y-w.y,P.x-w.x); // eyes on the bison
-        if(w.waryT>1.1){
+        if(w.waryT>1.1/(1+0.25*HN)){   // backed by the herd, a stare-down ends quicker
           w.waryT=0; w.fleeT=1.6; w.cool=3;
           w.facedCount++;
           if(w.facedCount>=3){
@@ -2718,23 +2758,41 @@ function update(dt){
         }
       } else if(!w.engaged){
         // locked on: the wolf stops and stalks for a couple of seconds before committing
+        if(w.state!=="stalk"){
+          // first look: the wolf sizes up the herd
+          if(S.straggler){S.floaties.push({x:P.x,y:P.y-46,t:0,txt:"Straggler!",rgb:"240,140,120"});
+            if(!S.stragglerHint){S.stragglerHint=true;toast("🐺 Wolves single out stragglers — get back to your herd!");}}
+          else if(HN>=1)S.floaties.push({x:P.x,y:P.y-46,t:0,txt:"Herd of "+(Math.floor(HN)+1)+(herdSafe?" — too many horns":""),rgb:herdSafe?"170,220,160":"244,233,206"});
+        }
         w.state="stalk"; w.waryT=0;
-        w.stalkT-=dt;
+        w.stalkT-=dt*stalkRate;
         w.a=Math.atan2(P.y-w.y,P.x-w.x);
-        // barely moving at first, easing into a low creep as the charge nears
+        // barely moving at first, easing into a low creep as the charge nears;
+        // facing a big herd it hangs back at the edge instead of creeping in
         const stalkFrac=1-w.stalkT/7;
-        const creepSpd=6+stalkFrac*stalkFrac*30;
+        const creepSpd=herdSafe?(dp<wolfDetect-70?-25:0):6+stalkFrac*stalkFrac*30;
         w.x+=Math.cos(w.a)*creepSpd*dt; w.y+=Math.sin(w.a)*creepSpd*dt;
         if(!S.wolfWarned){
           S.wolfWarned=true;S.wolfHintT=16;
           showCard("⚠ Predator Warning","Wolves!",
-            "It stalks for a moment before charging — use those seconds! STOP and FACE a wolf to stand your ground, CHARGE it to drive it off, or double-tap to shake one loose up close. Wolves won't follow you into the river. Four strikes will bring you down — heal at the ❤ Lick Wounds button.",
+            "It stalks for a moment before charging — use those seconds! STOP and FACE a wolf to stand your ground, CHARGE it to drive it off, or double-tap to shake one loose up close. Stay with your herd: wolves pick off stragglers and won't take on five or more. Wolves won't follow you into the river. Four strikes will bring you down — heal at the ❤ Lick Wounds button.",
             "wolf",w);
         } else if(S.wolfHintT<=0){
           S.wolfHintT=16;
           toast("🐺 A wolf locks eyes and stalks low — you have seconds. Face it, or run!");
         }
-        if(w.stalkT<=0)w.engaged=true;
+        if(w.stalkT<=0){
+          if(herdSafe){
+            // the test fails: too many horns, no straggler to cut out
+            w.fleeT=2.2; w.cool=6; w.stalkT=7; w.facedCount++;
+            S.score+=10;
+            S.floaties.push({x:w.x,y:w.y-26,t:0,txt:"Too many horns",rgb:"170,220,160"});
+            toast("🦬 Your herd of "+(Math.floor(HN)+1)+" closes ranks — the wolf won't take on so many horns. (+10)");
+            const c=S.companions[(Math.random()*S.companions.length)|0];
+            if(c&&typeof SFX!=="undefined"&&SFX.grunt)SFX.grunt(c.x,c.y,0.9);
+            if(w.facedCount>=3)w.retired=true;
+          } else w.engaged=true;
+        }
       } else {
         w.state="chase"; w.waryT=0;
         w.a=Math.atan2(P.y-w.y,P.x-w.x);
@@ -2771,6 +2829,11 @@ function update(dt){
   {
     const preds=[];
     for(const w of S.wolves)if(w.state==="chase")preds.push(w);
+    // nearest wolf sizing you up: the band closes ranks facing it, calves tucked behind you
+    let thr=null,thd=470;
+    for(const w of S.wolves)if(w.state==="stalk"||w.state==="chase"||w.state==="wary"){const d=dist(w.x,w.y,P.x,P.y);if(d<thd){thd=d;thr=w;}}
+    const ta=thr?Math.atan2(thr.y-P.y,thr.x-P.x):0;
+    let adultK=0;
     // the bear is not intercepted solo — see the herd-wall rule in the bear block
     for(let i=0;i<S.companions.length;i++){
       const c=S.companions[i];
@@ -2778,7 +2841,8 @@ function update(dt){
       let best=null,bd=340;
       for(const pr of preds){
         // the band only squares up if YOU are facing this predator — a herd defends as a wall
-        if(Math.abs(angDiff(Math.atan2(pr.y-P.y,pr.x-P.x)-P.a))>0.9)continue;
+        // (a band of three or more closes ranks on its own)
+        if(S.herdN<3&&Math.abs(angDiff(Math.atan2(pr.y-P.y,pr.x-P.x)-P.a))>0.9)continue;
         const d=dist(c.x,c.y,pr.x,pr.y);
         if(d<bd){bd=d;best=pr;}
       }
@@ -2790,6 +2854,16 @@ function update(dt){
           S.floaties.push({x:best.x,y:best.y-24,t:0,txt:"Driven off!"});
           S.score+=5;
         }
+      } else if(thr&&!c.calf){
+        // a wall of horns: slots fan out either side of the line to the wolf
+        const k=adultK++;
+        const ring=k<6?0:1, kk=k%6;
+        const off=(kk%2?-1:1)*(0.5+0.55*Math.floor(kk/2))+(ring?0.28:0);
+        const r=70+ring*52;
+        tx=P.x+Math.cos(ta+off)*r; ty=P.y+Math.sin(ta+off)*r;
+      } else if(thr){
+        // calves shelter on the far side of you
+        tx=P.x-Math.cos(ta)*50; ty=P.y-Math.sin(ta)*50;
       } else {
         const back=52+Math.floor(i/2)*46;
         const side=(i%2===0?-1:1)*(40+Math.floor(i/2)*6);
@@ -2806,7 +2880,7 @@ function update(dt){
         else if(!bisonBlocked(cx2,c.y))c.x=cx2;
         else if(!bisonBlocked(c.x,cy2))c.y=cy2;
         c.bob+=sp*dt*0.05;
-      } else c.a=P.a;
+      } else c.a=thr?Math.atan2(thr.y-c.y,thr.x-c.x):P.a;   // horns toward the threat
     }
   }
 
@@ -3431,6 +3505,20 @@ function updateHUD(){
       for(let i=0;i<S.herdCalls;i++){const d=document.createElement("i");d.className="herd on";hp.appendChild(d);}
     }
   }
+  {
+    const bp=$("#band-pips"), total=S.companions.length+1;
+    if(bp.childElementCount!==total){
+      bp.innerHTML="";
+      for(let i=0;i<total;i++){const d=document.createElement("i");if(i===0)d.className="you";bp.appendChild(d);}
+    }
+    const near=S.companions.filter(c=>c.near).length;
+    for(let i=1;i<total;i++)bp.children[i].classList.toggle("on",i<=near);
+    const safe=(S.herdN||0)>=4;
+    bp.classList.toggle("safe",safe);
+    const bl=$("#band-label");
+    const bt=S.straggler?"Straggling — rejoin your herd":safe?"Herd of "+(near+1)+" — wolves keep off":"Herd of "+(near+1);
+    if(bl.textContent!==bt){bl.textContent=bt;bl.classList.toggle("stray",!!S.straggler);}
+  }
   const lickOk=S.wolfBites>0&&S.healCd<=0&&S.healT<=0&&S.companions.length>0&&!S.over;
   {
     const hd=$("#heal-pips").firstElementChild;
@@ -3514,7 +3602,7 @@ const LABEL_TAGS={
   "Black Bear":"Climbs trees, often brown or cinnamon","Red Fox":"Hears mice under the snow","River Otters":"Fishing the Yellowstone River",
   "Pronghorn":"Fastest runner in North America","Elk at Mammoth":"Wintering on the Mammoth lawns","Bighorn Sheep":"Climbers of the steep rock",
   "Elk":"Bulls bugle every fall","Bald Eagle":"Fishing from a riverside snag","Trumpeter Swans":"North America's largest waterfowl",
-  "Wolves!":"Face them down. Don't run."
+  "Wolves!":"Face them. Stick with your herd."
 };
 function introLabel(title,sub,target,pts,kind){
   if(!S.labels)S.labels=[];
@@ -4234,7 +4322,7 @@ function rangerStation(r){
 // Each station has its own lines (true to the place), the ranger reacts to how you're doing,
 // and the traffic ranger at the bison jam works the crowd. One bubble at a time per ranger.
 const RANGER_LINES={
-  lamar:["Welcome to the Buffalo Ranch!","This ranch helped save the bison, starting in 1907.","Lamar's the best wolf-watching in the world.","Twenty-five yards from bison, folks. Always."],
+  lamar:["Welcome to the Buffalo Ranch!","This ranch helped save the bison, starting in 1907.","Lamar's the best wolf-watching in the world.","Wolves test a herd for stragglers. Stick together.","Twenty-five yards from bison, folks. Always."],
   tower:["Tower Fall's just down the road. 132 feet!","Bears and wolves get 100 yards, folks.","River's ahead. Wolves don't like deep water.","Mind the Calcite Springs steam below the bridge."],
   canyon:["Stay behind the rail. It's a thousand-foot drop!","Lower Falls is 308 feet. Twice Niagara!","Follow the west rim, big fella.","Those yellow walls are rhyolite, cooked by hot water."],
   norris:["Boardwalks only. That crust is paper thin!","Steamboat's the tallest active geyser on Earth.","Norris is the hottest basin in the park.","Hear that hiss? That's Black Growler."],
@@ -7580,7 +7668,7 @@ function loseGame(cause){
   endScreen(`
     <h2>${wolves?"Brought down by the pack":bear?"Brought down by the grizzly":"Winded on the trail"}</h2>
     <p>${wolves
-      ?"The third bite finds its mark and your legs buckle in the grass. Wolves win by wearing prey down — a healthy bison that stands its ground is rarely touched, but one that keeps getting caught becomes the hunt."
+      ?"The third bite finds its mark and your legs buckle in the grass. Wolves win by wearing prey down — a healthy bison that stands its ground with its herd is rarely touched, but a straggler that keeps getting caught becomes the hunt."
       :bear
       ?"The grizzly's third blow drops you in the sage. A thousand pounds of bear is the one argument on this trail a lone bison cannot win — only a wall of horns, or a stampede, turns it."
       :"Your legs give out and you bed down in the sage. Even a bison has limits — out here, grass is fuel, and the smart traveler grazes before the tank runs dry."}</p>
@@ -7610,7 +7698,7 @@ function resetGame(){
   sndInit();
   document.body.classList.add("playing");
   Object.assign(S.player,{x:START.x,y:START.y,a:Math.PI*0.75,speed:0,energy:100,stamina:100,swim:false,grazeT:0,hurtT:0,bob:0});
-  S.cpIndex=0;S.score=0;S.grassEaten=0;S.over=false;S.area=null;S.areaSeen={};S.areaT=1.2;S.paused=false;S.t=0;S.wolfHintT=0;S.wolfWarned=false;S.wolfBites=0;S.healT=0;S.healCd=0;S.spareHearts=0;S.promoAt=0;S.grassHintT=0;S.bearHintT=0;S.floaties=[];
+  S.cpIndex=0;S.score=0;S.grassEaten=0;S.over=false;S.area=null;S.areaSeen={};S.areaT=1.2;S.paused=false;S.t=0;S.wolfHintT=0;S.wolfWarned=false;S.wolfBites=0;S.herdN=0;S.straggler=false;S.stragglerHint=false;S.healT=0;S.healCd=0;S.spareHearts=0;S.promoAt=0;S.grassHintT=0;S.bearHintT=0;S.floaties=[];
   S.herdCalls=1;S.herd=[];S.herdT=0;S.relicHinted=false;S.herdTokenHinted=false;
   S.mooseFactShown=false;S.otterFactShown=false;S.blackbearFactShown=false;S.foxFactShown=false;
   S.pronghornFact=false;S.elkFact=false;S.mamElkFact=false;S.sheepFact=false;S.eagleFact=false;S.swanFact=false;
