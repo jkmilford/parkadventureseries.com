@@ -46,6 +46,10 @@ body.touch #en{width:54px}
 @keyframes pw{from{box-shadow:0 0 0 rgba(255,176,46,0)}to{box-shadow:0 0 18px rgba(255,176,46,.55)}}
 #barkBtn{position:fixed;right:18px;bottom:170px;padding:12px 18px;border-radius:18px;font:18px "Lilita One",sans-serif;color:#ffe2a0;border-color:#ffb02e;cursor:pointer;z-index:31}
 body.touch #predWarn{top:108px;font-size:14px}body.touch #barkBtn{bottom:200px}
+#ldr{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 40%,rgba(40,24,52,.92),rgba(10,8,20,.97))}
+#ldr .lc{width:min(420px,84vw);text-align:center;color:#f6e8cf}#ldrT{font:22px "Lilita One",sans-serif;margin-bottom:14px;color:#ffd27a}
+#ldr .lb{height:14px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden;border:1px solid rgba(255,210,122,.4)}#ldrB{height:100%;width:0;background:linear-gradient(90deg,#ff9a3c,#ffd27a);transition:width .2s}
+#ldr .lt{margin-top:14px;font-size:14px;opacity:.75;font-weight:700}
 #bub{position:fixed;left:50%;bottom:86px;transform:translate(-50%,10px);opacity:0;width:max-content;max-width:min(520px,calc(100vw - 24px));display:flex;align-items:center;gap:10px;padding:8px 30px 8px 8px;border-radius:18px;border-color:var(--amb);cursor:pointer;transition:opacity .25s,transform .25s;z-index:30}
 #bub.in{opacity:1;transform:translate(-50%,0)}#bub.out{opacity:0;transform:translate(-50%,6px)}
 #bub .por{flex:none;width:46px;height:46px;border-radius:50%;background:#3a2443;display:flex;align-items:center;justify-content:center;overflow:hidden}#bub .por svg{width:44px;height:44px}
@@ -144,7 +148,8 @@ body.touch #prompt{bottom:190px}
 <div id="journal" class="ov hide"><div class="card"><button class="x" data-close aria-label="Close">&times;</button><h2>Field Journal</h2><p class="sub" id="jsub"></p><div class="jg" id="jg"></div></div></div>
 <div id="shuttle" class="ov hide"><div class="card" style="max-width:520px"><button class="x" data-close aria-label="Close">&times;</button><h2>Zion Canyon Shuttle</h2><p class="sub">Hop on! Pick a stop and Wren will meet you there.</p><div class="stops" id="stops"></div></div></div>
 <div id="stamp" class="ov hide"><div class="card"><h2>Zion National Park Passport</h2><div class="seal" id="seal"></div><p id="sfact"></p><p class="sub" id="scount"></p><button class="btn pri" id="sgo">Keep exploring</button></div></div>
-<div id="pause" class="ov hide"><div class="card"><h2>Paused</h2><div class="stops"><button class="stop" id="pR">Keep exploring</button><button class="stop" id="pS">Ride the shuttle</button><button class="stop" id="pJ">Field journal</button><button class="stop" id="pN">Start a new game</button></div></div></div>
+<div id="ldr" class="hide"><div class="lc"><div id="ldrT">Loading…</div><div class="lb"><div id="ldrB"></div></div><div class="lt">Tip: ringtails can rotate their back feet to climb down cliffs head-first!</div></div></div>
+<div id="pause" class="ov hide"><div class="card"><h2>Paused</h2><div class="stops"><button class="stop" id="pR">Keep exploring</button><button class="stop" id="pS">Ride the shuttle</button><button class="stop" id="pJ">Field journal</button><button class="stop" id="pQ">Graphics: Auto</button><button class="stop" id="pN">Start a new game</button></div></div></div>
 <div id="end" class="ov hide"><div class="in"><h1>Good morning,<br>Zion!</h1><p>You explored Zion Canyon from dusk to dawn. Now it&rsquo;s time for one sleepy ringtail to curl up in a cool rock crack.</p><div class="sum" id="esum"></div><p style="font-size:15px">Zion is an International Dark Sky Park, so its starry nights stay protected.</p><button class="btn pri" id="ego">Keep exploring</button></div></div>
 
 <div id="joy"></div><div id="joyk"><i></i></div>
@@ -555,7 +560,13 @@ carvePath([[EMR.M0[0]-9,EMR.M0[1]-5,EMR.hm],[-264,-172,EMR.hm+4],[-270,-160,EMR.
 carvePath([[ATH[0],ATH[1],null],[-100,-200,null],[-160,-192,null],[-205,-188,EMR.hm-3],[EMR.M0[0]+8,EMR.M0[1]-4,EMR.hm]],1.05,.8,true,0);
 {const p=[];for(let z=TPZ-6;z>=-1036;z-=8){const R=riverX(z);p.push([R+narHW(z)*.55+1.5,z,riverY(z)+.6])}carvePath(p,1.2,1,2,0)}
 /* ---- Zion Canyon Scenic Drive ---- */
-{const p=[];let prev=null;for(let z=ROADC[0][0];z>=ROADZ1;z-=4){const x=roadX(z);let y=Math.max(terrainH(x,z),riverY(z)+1.3);if(prev!==null)y=lerp(prev,y,.35);prev=y;p.push([x,z,y])}carvePath(p,2.4,2.4,3,0)}
+{// road grade: ignore cliff spurs poking into the corridor (moving minimum), smooth it, cap the slope, stay above the river
+  const zs=[],raw=[];for(let z=ROADC[0][0];z>=ROADZ1;z-=2){zs.push(z);raw.push(terrainH(roadX(z),z))}const n=zs.length;
+  const mn=raw.map((_,i)=>{let m=1e9;for(let k=Math.max(0,i-7);k<=Math.min(n-1,i+7);k++)m=Math.min(m,raw[k]);return m});
+  let y=mn.slice();for(let pass=0;pass<3;pass++){const o2=y.map((_,i)=>{let s2=0,c=0;for(let k=Math.max(0,i-8);k<=Math.min(n-1,i+8);k++){s2+=y[k];c++}return s2/c});y=o2}
+  for(let i=0;i<n;i++)y[i]=Math.max(y[i],riverY(zs[i])+1.3);
+  const G=.07*2;for(let i=1;i<n;i++)y[i]=clamp(y[i],y[i-1]-G,y[i-1]+G);for(let i=n-2;i>=0;i--)y[i]=clamp(y[i],y[i+1]-G,y[i+1]+G);
+  const p=[];for(let i=0;i<n;i+=2)p.push([roadX(zs[i]),zs[i],y[i]]);carvePath(p,2.4,3.2,3,0)}
 /* ---- The Narrows: Orderville Canyon, a snail ledge in Wall Street, high ground at Big Spring ---- */
 {const J=LM.order,y=riverY(J[1]);carvePath([[riverX(J[1]),J[1],y-.4],[J[0]+10,J[1]-14,y+.4],[J[0]+26,J[1]-30,y+1.6],[J[0]+38,J[1]-54,y+3.2],[J[0]+46,J[1]-80,y+5]],1.7,.3,false,70)}
 const SNZ=-1352,SNX=riverX(SNZ)-narHW(SNZ)-.35,SNY=riverY(SNZ)+1.9;flatRect(SNX-1.1,SNX+.6,SNZ-1.4,SNZ+1.4,SNY,.5);
@@ -1562,7 +1573,7 @@ document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeOv);
 function openJournal(){$('jsub').textContent=save.facts.length+' of '+FACT_IDS.length+' entries found';$('jg').innerHTML=FACT_IDS.map(id=>{const f=FACTS[id],has=save.facts.includes(id);return `<div class="jc${has?'':' lock'}"><h3>${has?f[0]:'Not found yet'}</h3><p>${has?f[1]:'Keep exploring the canyon to discover this entry.'}</p></div>`}).join('');openOv('journal')}
 const STOPNAMES={visitor:'Zion Canyon Visitor Center',patriarchs:'Court of the Patriarchs',emerald:'Zion Lodge · Emerald Pools',angels:'The Grotto · Angels Landing',weeping:'Weeping Rock',narrows:'Temple of Sinawava · The Narrows'};
 function openShuttle(){$('stops').innerHTML=SITES.map(s=>`<button class="stop" data-s="${s.id}">${ico(s.id)}<span>${STOPNAMES[s.id]}${save.stamps[s.id]?' ✓':''}</span></button>`).join('');$('stops').querySelectorAll('.stop').forEach(b=>b.onclick=()=>{closeOv();travel(b.dataset.s)});openOv('shuttle');learn('shuttle')}
-function travel(id){const s=site(id);fadeTo(()=>{let bx=s.x+(s.x>cxF(s.z)?-4:4),bz=s.z+3,bs=1e9;for(let r=2.5;r<=6;r+=1.5)for(let a=0;a<12;a++){const x=s.x+Math.cos(a/12*6.283)*r,z=s.z+Math.sin(a/12*6.283)*r,sl=slopeAt(x,z)+Math.abs(terrainH(x,z)-s.y)*.2;if(sl<bs&&!waterAt(x,z)&&!collNear(x,z).some(c=>!c.soft&&Math.hypot(c.x-x,c.z-z)<c.r+.5)){bs=sl;bx=x;bz=z}}P.x=bx;P.z=bz;P.y=terrainH(P.x,P.z);P.vy=0;P.onG=true;P.safe=[P.x,P.y,P.z];P.cp=null;P.rot=Math.PI;Cam.yaw=0;Cam.snap=true;Snd.tick()})}
+function travel(id){const s=site(id);fadeTo(()=>{Loader.run('Riding the shuttle to '+s.name+'…');let bx=s.x+(s.x>cxF(s.z)?-4:4),bz=s.z+3,bs=1e9;for(let r=2.5;r<=6;r+=1.5)for(let a=0;a<12;a++){const x=s.x+Math.cos(a/12*6.283)*r,z=s.z+Math.sin(a/12*6.283)*r,sl=slopeAt(x,z)+Math.abs(terrainH(x,z)-s.y)*.2;if(sl<bs&&!waterAt(x,z)&&!collNear(x,z).some(c=>!c.soft&&Math.hypot(c.x-x,c.z-z)<c.r+.5)){bs=sl;bx=x;bz=z}}P.x=bx;P.z=bz;P.y=terrainH(P.x,P.z);P.vy=0;P.onG=true;P.safe=[P.x,P.y,P.z];P.cp=null;P.rot=Math.PI;Cam.yaw=0;Cam.snap=true;Snd.tick()})}
 let fadeEl=document.createElement('div');fadeEl.style.cssText='position:fixed;inset:0;background:#0c0614;opacity:0;pointer-events:none;transition:opacity .35s';document.body.appendChild(fadeEl);
 function fadeTo(fn){fadeEl.style.opacity=1;setTimeout(()=>{fn();fadeEl.style.opacity=0},380)}
 const Stamp={show(id){Snd.stamp();save.stamps[id]=true;persist();applyTime();if(typeof GEAR!=='undefined'&&GEAR_BY_SITE[id]){GEAR.addPick(GEAR_BY_SITE[id]);setTimeout(()=>toast('Look around! Something useful is waiting nearby. Follow the yellow arrow.'),2500)}$('seal').innerHTML=`<svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="92" fill="none" stroke="currentColor" stroke-width="6"/><circle cx="100" cy="100" r="78" fill="none" stroke="currentColor" stroke-width="2"/><g transform="translate(64 50) scale(3)" fill="currentColor">${ico(id).replace(/<\/?svg[^>]*>/g,'')}</g><text x="100" y="150" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="${site(id).name.length>14?13:17}" fill="currentColor">${site(id).name.toUpperCase()}</text><text x="100" y="42" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="11" fill="currentColor">NIGHT EXPLORER</text></svg>`;
@@ -1688,7 +1699,7 @@ const PRED=(()=>{
   // ---------- director ----------
   function endEncounter(){st.kind=null;st.phase='off';owl.g.visible=owl.shadow.visible=false;coy.g.visible=false;showBark(false);$('predWarn').classList.add('hide');st.next=70+Math.random()*60}
   function perchUpdate(dt){st.since=(st.since||0)+dt;let launch=null;
-    for(const pc of PERCH){const o2=pc.o,d=Math.hypot(P.x-pc.t.x,P.z-pc.t.z);if(pc.away>0){pc.away-=dt;if(pc.away<=0)o2.g.visible=true;continue}if(d>90)continue;
+    for(const pc of PERCH){const o2=pc.o,d=Math.hypot(P.x-pc.t.x,P.z-pc.t.z);if(pc.away>0){pc.away-=dt;continue}o2.g.visible=d<75;if(d>75)continue;
       // the head swivels to follow you (owls can turn their heads about 270 degrees)
       let a=Math.atan2(P.x-pc.t.x,P.z-pc.t.z)-o2.g.rotation.y;a=Math.atan2(Math.sin(a),Math.cos(a));a=clamp(a,-2.3,2.3);o2.head.rotation.y=lerp(o2.head.rotation.y,d<45?a:Math.sin(T*.3+pc.t.x)*.8,Math.min(1,dt*3));o2.head.rotation.z=Math.sin(T*.7+pc.t.z)*.12;
       pc.hoot-=dt;if(pc.hoot<=0&&d<40){pc.hoot=14+Math.random()*16;Snd.tone(330,.3,'sine',.05,-40);Snd.tone(300,.45,'sine',.05,-50,.42)}
@@ -1739,7 +1750,7 @@ const FAM=(()=>{
   const SIT=[];{const pick=(z)=>{let b=null,bd=1e9;for(const t of TREES){const off=Math.abs(t.x-roadX(t.z));if(off<8||off>30)continue;const d=Math.abs(t.z-z);if(d<bd){bd=d;b=t}}return b};
     for(const z of[720,360,-20,-360,-680]){const t=pick(z);if(!t)continue;const r=makeNPC(1);SIT.push({r,t,leap:null,cool:0})}}
   function bubble(who,text){Bubble.say([[who,text]])}
-  function sitUpdate(dt){for(const s of SIT){const t=s.t,d=Math.hypot(P.x-t.x,P.z-t.z);s.r.g.visible=d<90||!!s.leap;if(!s.r.g.visible)continue;s.cool-=dt;
+  function sitUpdate(dt){for(const s of SIT){const t=s.t,d=Math.hypot(P.x-t.x,P.z-t.z);s.r.g.visible=d<60||!!s.leap;if(!s.r.g.visible)continue;s.cool-=dt;
       if(s.leap){const L2=s.leap;L2.k+=dt/.9;const k=Math.min(1,L2.k),x=lerp(L2.a.x,L2.b.x,k),z=lerp(L2.a.z,L2.b.z,k),y=lerp(L2.a.top,L2.b.top,k)+Math.sin(k*Math.PI)*3;s.r.g.position.set(x,y,z);s.r.g.rotation.y=Math.atan2(L2.b.x-L2.a.x,L2.b.z-L2.a.z);animNPC(s.r,dt,10,true);if(k>=1){s.t=L2.b;s.leap=null;s.cool=4}continue}
       s.r.g.position.set(t.x+Math.sin(T*.2+t.x)*.3,t.top-.05,t.z);let a=Math.atan2(P.x-t.x,P.z-t.z);s.r.g.rotation.y=lerp(s.r.g.rotation.y,a,Math.min(1,dt*2));animNPC(s.r,dt,0,d<40);
       if(d<7&&s.cool<=0&&!P.tree){let nb=null,nd=1e9;for(const u of TREES){if(u===t)continue;const dd=Math.hypot(u.x-t.x,u.z-t.z);const away=Math.hypot(u.x-P.x,u.z-P.z);if(dd>4&&dd<14&&away>d&&dd<nd){nd=dd;nb=u}}
@@ -1748,7 +1759,7 @@ const FAM=(()=>{
     // mother 1 rests at her den door, watching for her kit
     const near1=Math.hypot(P.x-den1.x,P.z-den1.z)<60;mom.g.visible=near1;if(near1){place(mom,den1.door[0]-.6,den1.door[1],Math.atan2(P.x-mom.g.position.x,P.z-mom.g.position.z));animNPC(mom,dt,0,true)}
     // the kit
-    const dk=Math.hypot(P.x-L.x,P.z-L.z);kit.g.visible=dk<90;
+    const dk=Math.hypot(P.x-L.x,P.z-L.z);kit.g.visible=dk<70;
     if(L.st==='lost'){L.sq-=dt;if(dk<40&&L.sq<=0){L.sq=3.5;squeak()}if(play&&dk<3.2&&!Dialog.active){L.st='follow';squeak();bubble('kit','Squeak! I wandered off and can’t find my mom! Will you lead me home? The arrow shows the way to her den.')}
       if(kit.g.visible){place(kit,L.x,L.z,Math.atan2(P.x-L.x,P.z-L.z));kit.g.position.y+=Math.abs(Math.sin(T*6))*.05;animNPC(kit,dt,0,dk<40)}}
     else if(L.st==='follow'){const tx=P.x-Math.sin(P.rot)*1.6,tz=P.z-Math.cos(P.rot)*1.6,dd=Math.hypot(tx-L.x,tz-L.z);
@@ -1769,7 +1780,7 @@ const FAM=(()=>{
     if(H.st==='collect'&&vis2&&d2<35){H.sq=(H.sq||0)-dt;if(H.sq<=0){H.sq=4;squeak()}}
     sitUpdate(dt);
     // shy wild adults: they wander near home and dash off when you come close
-    for(const w of WILD){const d=Math.hypot(P.x-w.x,P.z-w.z);w.r.g.visible=d<80;if(!w.r.g.visible)continue;w.t-=dt;let sp=0;
+    for(const w of WILD){const d=Math.hypot(P.x-w.x,P.z-w.z);w.r.g.visible=d<55;if(!w.r.g.visible)continue;w.t-=dt;let sp=0;
       if(d<7&&w.flee<=0){w.flee=3;w.dir=Math.atan2(w.x-P.x,w.z-P.z);Snd.tone(900,.08,'square',.03,-200);learn('solitary')}
       if(w.flee>0){w.flee-=dt;sp=17}else{if(w.t<=0){w.t=2+Math.random()*4;w.dir=Math.hypot(w.x-w.hx,w.z-w.hz)>9?Math.atan2(w.hx-w.x,w.hz-w.z):Math.random()*6.28;w.walk=Math.random()<.6}sp=w.walk?3:0}
       if(sp){const nx=w.x+Math.sin(w.dir)*sp*dt,nz=w.z+Math.cos(w.dir)*sp*dt;if(!waterAt(nx,nz)&&slopeAt(nx,nz)<1.2){w.x=nx;w.z=nz}else w.dir+=1.5}
@@ -1794,7 +1805,7 @@ const DAWN=(()=>{
         const foot=(px)=>{const hs=[[0,0],[side*1.4,0],[-side*1.2,0],[-side*2.5,0],[0,1.3],[0,-1.3],[-side*2.5,1.5],[-side*2.5,-1.5]].map(([a,b])=>terrainH(px+a,z+b));return[Math.min(...hs),Math.max(...hs)]};
         for(let b=2;b<=22;b++){const px=x-side*b;if(waterAt(px,z)||waterAt(px-side*3,z)||!offPath(px,z,1))continue;const[lo,hi]=foot(px);if(hi-lo<.9){bk=b;break}}if(!bk)return false;
         const fx=x-side*bk,fy=foot(fx)[0],face=Math.atan2(-side,0);
-        for(let s2=1;s2<=12;s2+=1){const ax=fx-side*s2;if(slopeAt(ax,z)>.8||waterAt(ax,z))return false;if(Math.abs(terrainH(ax,z)-terrainH(ax+side,z))>.9)return false}
+        for(let s2=.5;s2<=14;s2+=.5){const ax=fx-side*s2;if(slopeAt(ax,z)>.7||waterAt(ax,z)||collNear(ax,z,.8).some(c=>c.top>terrainH(ax,z)+.5))return false;if(Math.abs(terrainH(ax,z)-terrainH(ax+side*.5,z))>.4)return false}
         if(CREV.some(c=>Math.abs(c.z-z)<110))return false;
         const g=new THREE.Group();g.position.set(fx,fy-.15,z);g.rotation.y=face;// local +z faces the road
         for(const s of[-1,1]){const sl=new THREE.Mesh(new THREE.BoxGeometry(1.1,3.6,2.6,2,3,2),rockM);const p=sl.geometry.attributes.position;for(let i=0;i<p.count;i++){p.setX(i,p.getX(i)*(1+.12*Math.sin(p.getY(i)*2.1+s))+(Math.random()-.5)*.08);p.setZ(i,p.getZ(i)+(Math.random()-.5)*.1)}sl.geometry.computeVertexNormals();
@@ -1822,13 +1833,14 @@ const DAWN=(()=>{
     st.tA-=dt;if(st.tA<=0){st.tA=.4;applyTime(true)}
     glowM.opacity=.16+.1*Math.sin(T*2.2);
     if(st.d>=.82&&!st.hurry){st.hurry=true;toast('Hurry! The sun is almost over the cliffs. Find a cool rock crack!')}
-    const c=nearest();if(c&&Game.mode==='play'&&!P.tree&&!P.onCanopy&&Math.abs(P.y-c.y)<2.5&&Math.hypot(c.x-P.x,c.z-P.z)<2.6){st.sleep=c;st.sT=0;Bubble.say([['ringtail','*yawn* What a night! Time to curl up somewhere cool and dark.']]);Snd.find()}}
+    const c=nearest();if(c&&Game.mode==='play'&&!P.tree&&!P.onCanopy&&Math.abs(P.y-c.y)<3.5&&Math.hypot(c.x-P.x,c.z-P.z)<3.4){st.sleep=c;st.sT=0;Bubble.say([['ringtail','*yawn* What a night! Time to curl up somewhere cool and dark.']]);Snd.find()}}
   // curl up in the crevice while the sun rises
   function sleepUpdate(dt){const c=st.sleep;st.sT+=dt;Game.mode='play';P.vx=P.vz=P.vy=0;
     const tx=c.inX,tz=c.inZ;P.x=lerp(P.x,tx,Math.min(1,dt*2));P.z=lerp(P.z,tz,Math.min(1,dt*2));P.y=Math.max(terrainH(P.x,P.z),c.y);P.rot=c.face+Math.PI;P.sleep=Math.min(1,st.sT/1.6);
     st.d=Math.min(1,st.d+dt*.06);applyTime(true);Cam.dist=lerp(Cam.dist,11,dt*.4);Cam.pitch=lerp(Cam.pitch,.32,dt*.5);
     if(st.sT>2.2&&!st.said){st.said=true;Bubble.say([['wren','Sweet dreams, little ringtail. See you at sunset!']])}
-    if(st.sT>7.5){P.sleep=0;st.sleep=null;finish()}}
+    if(st.sT>1.5&&(hit('jump')||hit('act')||hit('esc')))st.sT=99;// tap/press to skip ahead
+    if(st.sT>6){P.sleep=0;st.sleep=null;finish()}}
   // curled up asleep: legs tucked, head down, tail wrapped around like a blanket
   function pose(){const s=P.sleep;if(!(s>0))return;R.legs.forEach(L=>{L.hip.rotation.x=lerp(L.hip.rotation.x,L.back?1.2:-1.2,s);L.knee.rotation.x=lerp(L.knee.rotation.x,L.back?-1.9:1.9,s)});R.g.position.y-=.2*s;R.head.rotation.x=lerp(R.head.rotation.x,.55,s);
     for(let i=0;i<R.tail.length;i++){const u=i/(R.tail.length-1),a=Math.PI+u*Math.PI*1.25,cx=.55*Math.sin(a),cz=.55*Math.cos(a)+.05,cy=.42-u*.18;const ox=0,oz=-.42-u*1.5+u*u*.12,oy=.56+u*.03+u*u*.24;R.tail[i].set(lerp(ox,cx,s),lerp(oy,cy,s),lerp(oz,cz,s))}R.updateTail()}
@@ -1884,6 +1896,60 @@ const HIKER=(()=>{
   function reset(){H.st='idle';H.met=false;H.saved=false;resetPos()}
   function objective(){if(FL.st!==2)return'';if(H.st==='stranded')return'Flash flood! Reach the hiker, then lead them to the glowing ledge!';if(H.st==='follow')return'Lead the hiker up to the glowing ledge!';return''}
   return{update,reset,onRespawn,objective,H,g}})();
+
+// ---- Performance: fuse static model parts, tighten far culling, adaptive quality, and a warm-up loading bar ----
+const PERF=(()=>{
+  // fuse every still mesh under `root` that shares a material into one mesh (same look, far fewer draw calls)
+  function bake(root,keep){const K=new Set((keep||[]).filter(Boolean));root.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(root.matrixWorld).invert();const groups=new Map();
+    root.traverse(o=>{if(o===root||!o.isMesh||o.isSkinnedMesh||Array.isArray(o.material)||!o.geometry.attributes.position)return;for(let p=o;p&&p!==root;p=p.parent)if(K.has(p))return;
+      if(!o.visible)return;const k=o.material.uuid;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(o)});
+    let removed=0;
+    for(const[,list]of groups){if(list.length<2)continue;const mat=list[0].material,useUV=!!(mat.map||mat.alphaMap),useCol=!!mat.vertexColors;let n=0;const parts=[];
+      for(const m of list){let geo=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();if(!geo.attributes.normal)geo.computeVertexNormals();
+        geo.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,m.matrixWorld));if(useUV&&!geo.attributes.uv)geo.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count*2),2));
+        if(useCol&&!geo.attributes.color)geo.setAttribute('color',new THREE.BufferAttribute(new Float32Array(geo.attributes.position.count*3).fill(1),3));parts.push(geo);n+=geo.attributes.position.count}
+      const pos=new Float32Array(n*3),nor=new Float32Array(n*3),uv=useUV?new Float32Array(n*2):null,col=useCol?new Float32Array(n*3):null;let o=0;
+      for(const geo of parts){const c=geo.attributes.position.count;pos.set(geo.attributes.position.array,o*3);nor.set(geo.attributes.normal.array,o*3);if(uv)uv.set(geo.attributes.uv.array,o*2);if(col)col.set(geo.attributes.color.array,o*3);o+=c;geo.dispose()}
+      const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('normal',new THREE.BufferAttribute(nor,3));if(uv)g.setAttribute('uv',new THREE.BufferAttribute(uv,2));if(col)g.setAttribute('color',new THREE.BufferAttribute(col,3));g.computeBoundingSphere();
+      const fused=new THREE.Mesh(g,mat);fused.castShadow=list.some(m=>m.castShadow);fused.receiveShadow=list.some(m=>m.receiveShadow);fused.renderOrder=list[0].renderOrder;root.add(fused);
+      for(const m of list){m.parent.remove(m);removed++}}
+    return removed}
+  function bakeAll(){const t0=performance.now();let r=0;
+    for(const p of PLANTS)r+=bake(p.g);
+    for(const s of SNACKS)r+=bake(s.g,(s.wings||[]).map(w=>w[0]));
+    for(const pc of PRED.PERCH){r+=bake(pc.o.g,[pc.o.head]);r+=bake(pc.o.head);pc.o.g.traverse(o=>{if(o.isMesh)o.castShadow=false})}
+    {const o=PRED.owl;r+=bake(o.b,[o.head,...o.wings,o.legs]);r+=bake(o.head);for(const w of o.wings)r+=bake(w);r+=bake(o.legs)}
+    {const c=PRED.coy;r+=bake(c.b,[c.head,c.tail,...c.legs]);r+=bake(c.head);r+=bake(c.tail);for(const l of c.legs)r+=bake(l)}
+    const npcs=[...FAM.WILD.map(w=>w.r),...FAM.SIT.map(s=>s.r),FAM.kit];
+    for(const n of npcs){const tailM=n.body.children.find(c=>c.isMesh&&c.frustumCulled===false);r+=bake(n.body,[n.head,...n.legs.map(L=>L.hip),tailM,n.leaf]);r+=bake(n.head);for(const L of n.legs)r+=bake(L.hip,[L.knee]),r+=bake(L.knee);
+      if(!(n===FAM.kit))n.g.traverse(o=>{if(o.isMesh)o.castShadow=false})}
+    {const tailM=R.body.children.find(c=>c.isMesh&&c.frustumCulled===false);r+=bake(R.body,[R.head,...R.legs.map(L=>L.hip),tailM,R.leaf])}
+    for(const c of DAWN.CREV)r+=bake(c.g);
+    console.log('baked',r,'meshes in',Math.round(performance.now()-t0)+'ms')}
+  // ---------- adaptive quality ----------
+  const LV=['low','medium','high'];const Q={mode:'auto',lv:2,avg:16,t:0,bad:0,good:0,lastChange:0};
+  try{const s=localStorage.getItem('ringtail-zion-quality');if(s)Q.mode=s;if(LV.includes(s))Q.lv=LV.indexOf(s)}catch(e){}
+  const DPR=devicePixelRatio||1;
+  function apply(){const lv=Q.lv;renderer.setPixelRatio(lv===2?Math.min(DPR,lowEnd?1.25:1.5):lv===1?Math.min(DPR,1):Math.min(DPR,.8));resize();
+    moon.castShadow=lv>0;
+    Q.bloom=lv>0;if(typeof bloomPass!=='undefined'&&bloomPass)bloomPass.enabled=lv>0;
+    const b=$('pQ');if(b)b.textContent='Graphics: '+(Q.mode==='auto'?'Auto ('+LV[lv]+')':LV[lv][0].toUpperCase()+LV[lv].slice(1))}
+  function frame(dtRaw){if(Q.mode!=='auto'||Game.mode!=='play'||Game.ov||(Loader&&Loader.on))return;const ms=Math.min(100,dtRaw*1000);Q.avg=lerp(Q.avg,ms,.05);Q.t+=dtRaw;if(Q.t<4)return;
+    if(Q.avg>27){Q.bad+=dtRaw;Q.good=0}else if(Q.avg<15){Q.good+=dtRaw;Q.bad=0}else{Q.bad=Math.max(0,Q.bad-dtRaw);Q.good=0}
+    if(Q.bad>2.5&&Q.lv>0&&Q.t-Q.lastChange>3){Q.lv--;Q.bad=0;Q.lastChange=Q.t;apply();toast('Lowering graphics a little to keep things smooth.')}
+    else if(Q.good>15&&Q.lv<2&&Q.t-Q.lastChange>20){Q.lv++;Q.good=0;Q.lastChange=Q.t;apply()}}
+  function cycle(){const order=['auto','high','medium','low'];Q.mode=order[(order.indexOf(Q.mode)+1)%order.length];if(Q.mode!=='auto')Q.lv=LV.indexOf(Q.mode);else Q.lv=2;Q.t=0;Q.bad=Q.good=0;try{localStorage.setItem('ringtail-zion-quality',Q.mode)}catch(e){}apply()}
+  return{bake,bakeAll,frame,apply,cycle,Q}})();
+// ---------- loading bar: warm up the graphics (compile every material) before play, and after shuttle rides ----------
+const Loader={on:false,
+  run(label,after){const el=$('ldr'),bar=$('ldrB');$('ldrT').textContent=label;el.classList.remove('hide');bar.style.width='0%';this.on=true;const self=this;
+    const steps=[()=>{if(!PERF.baked){PERF.bakeAll();PERF.baked=true}},
+      ()=>{// compile everything once, including things that are normally hidden (owls, coyote, gear, cracks), so nothing stutters when it first appears
+        if(!self.compiled){const hidden=[];scene.traverse(o=>{if(!o.visible){hidden.push(o);o.visible=true}});try{renderer.compile(scene,camera)}catch(e){}for(const o of hidden)o.visible=false;self.compiled=true}},
+      ()=>{render(1/60)},()=>{render(1/60)},()=>{render(1/60)}];
+    let i=0;function next(){if(i>=steps.length){bar.style.width='100%';setTimeout(()=>{el.classList.add('hide');self.on=false;after&&after()},180);return}
+      steps[i]();i++;bar.style.width=Math.round(i/steps.length*100)+'%';requestAnimationFrame(()=>setTimeout(next,16))}
+    requestAnimationFrame(()=>setTimeout(next,30))}};
 
 /* ================= MINIMAP ================= */
 const mini=$('mini'),mc=mini.getContext('2d');const mBase=document.createElement('canvas');mBase.width=128;mBase.height=440;
@@ -1969,7 +2035,7 @@ const PLABS=PEAKS.filter(p=>p.name!=='Mount Moroni').map(p=>{const d=document.cr
 function siteLabels(){for(const q of PLABS){const d=Math.hypot(q.p.x-P.x,q.p.z-P.z);const v=new THREE.Vector3(q.p.x,q.y+4,q.p.z).project(camera);const vis=Game.mode==='play'&&d<190&&v.z<1&&Math.abs(v.x)<1.1&&v.y<1.05;q.d.style.display=vis?'block':'none';if(vis){q.d.style.left=((v.x+1)/2*innerWidth)+'px';q.d.style.top=((1-v.y)/2*innerHeight)+'px';q.d.style.opacity=clamp(1.5-d/160,.3,.95)}}
   for(const s of SITES){const d=Math.hypot(s.x-P.x,s.z-P.z);const v=new THREE.Vector3(s.x,s.y+5.2,s.z).project(camera);const vis=Game.mode==='play'&&d<110&&v.z<1&&d>4&&!(guideArrow.visible&&Math.hypot(GUIDE.gx-s.x,GUIDE.gz-s.z)<3);s.lab.style.display=vis?'block':'none';if(vis){s.lab.style.left=((v.x+1)/2*innerWidth)+'px';s.lab.style.top=((1-v.y)/2*innerHeight)+'px';s.lab.style.opacity=clamp(1.4-d/90,.25,1)}}}
 let jHint=0,cHint=0;function playUpdate(dt){playerUpdate(dt);challengeUpdate(dt);CARS.update(dt);GEAR.update(dt);PRED.update(dt);FOOD.update(dt);FAM.update(dt);DAWN.update(dt);HIKER.update(dt);if(cHint<99&&jHint>=99){cHint+=dt;if(cHint>14){cHint=99;toast(document.body.classList.contains('touch')?'Tip: drag up or down to tilt the camera and see the stars. Pinch to zoom. Push the joystick all the way to run.':'Tip: drag the mouse or press Q / Z to tilt the camera up and down. Scroll to zoom.')}}if(jHint<99){jHint+=dt;if(P.jumped)jHint=99;else if(jHint>10){jHint=99;toast(document.body.classList.contains('touch')?'Tip: tap JUMP to leap onto rocks and ledges':'Tip: press Space to jump. Hold it for a higher leap!')}}
-  for(const s of SNACKS){if(s.got)continue;const far=Math.abs(s.x-P.x)>110||Math.abs(s.z-P.z)>110;s.g.visible=!far;if(far)continue;s.g.rotation.y+=dt*2;s.g.position.y=s.y+Math.sin(T*3+s.x)*.12;if(s.wings)for(const[w,sd]of s.wings)w.rotation.z=sd*Math.sin(T*14+s.x)*.6;if(Math.abs(s.x-P.x)<1.2&&Math.abs(s.z-P.z)<1.2&&Math.abs(s.y-(P.y+.5))<1.3){s.got=true;s.g.visible=false;save.snacks.push(s.id);persist();Snd.snack();burst(s.x,s.y,s.z,12,[1,.9,.5],3,3);FOOD.eat(s.kind);refreshHud()}}
+  for(const s of SNACKS){if(s.got)continue;const far=Math.abs(s.x-P.x)>80||Math.abs(s.z-P.z)>80;s.g.visible=!far;if(far)continue;s.g.rotation.y+=dt*2;s.g.position.y=s.y+Math.sin(T*3+s.x)*.12;if(s.wings)for(const[w,sd]of s.wings)w.rotation.z=sd*Math.sin(T*14+s.x)*.6;if(Math.abs(s.x-P.x)<1.2&&Math.abs(s.z-P.z)<1.2&&Math.abs(s.y-(P.y+.5))<1.3){s.got=true;s.g.visible=false;save.snacks.push(s.id);persist();Snd.snack();burst(s.x,s.y,s.z,12,[1,.9,.5],3,3);FOOD.eat(s.kind);refreshHud()}}
   for(const p of PLANTS){if(p.got)continue;p.g.rotation.y+=dt;if(p.gl){const k=1+.3*Math.sin(T*3+p.p[0]);p.gl.scale.set(2.2*k,2.2*k,1);p.gl.material.opacity=.6+.3*k-.3}if(Math.hypot(p.p[0]-P.x,p.p[1]-P.z)<1.4&&Math.abs(p.y-P.y)<1.5){p.got=true;p.g.visible=false;Snd.find();burst(p.g.position.x,p.y+.5,p.g.position.z,24,[1,.95,.5],3,4);learn(p.id)}}
   for(const s of SIGNS){if(s.read)continue;if(Math.hypot(s.x-P.x,s.z-P.z)<2.8&&Math.abs(s.y-P.y)<2.5){s.read=true;learn(s.fact)}}
   near=null;for(const s of SITES){if(Math.hypot(s.x-P.x,s.z-P.z)<3.2&&Math.abs(s.y-P.y)<3){near=s}}
@@ -1979,7 +2045,7 @@ let jHint=0,cHint=0;function playUpdate(dt){playerUpdate(dt);challengeUpdate(dt)
   camUpdate(dt)}
 let titleBuilt=false;
 function titleSetup(){const b=$('tbs');b.innerHTML='';const has=save.intro||nStamps();const mk=(t,pri,fn)=>{const e=document.createElement('button');e.className='btn'+(pri?' pri':'');e.textContent=t;e.onclick=fn;b.appendChild(e);return e};
-  const f=mk(has?'Continue':'Start exploring',true,()=>beginGame(false));if(has)mk('New game',false,()=>newGame());$('load').style.display='none';f.focus();titleBuilt=true}
+  const f=mk(has?'Continue':'Start exploring',true,()=>Loader.run(has?'Getting the canyon ready…':'Building Zion Canyon…',()=>beginGame(false)));if(has)mk('New game',false,()=>newGame());$('load').style.display='none';f.focus();titleBuilt=true}
 // a flat, dry spot on the road ~28 units down-canyon of a landmark
 function startNear(s){const b=polyNear(ROADP,s.x,s.z);let i=b.i,px=ROADP[i][0]+(ROADP[i+1][0]-ROADP[i][0])*b.t,pz=ROADP[i][1]+(ROADP[i+1][1]-ROADP[i][1])*b.t,left=28;
   while(i>0&&left>0){const a=ROADP[i],d=Math.hypot(a[0]-px,a[1]-pz);if(d>=left){px+=(a[0]-px)*left/d;pz+=(a[1]-pz)*left/d;left=0;break}left-=d;px=a[0];pz=a[1];i--}
@@ -1989,16 +2055,16 @@ function newGame(){PRED.clear();FOOD.reset();Bubble.q=[];Bubble.done=null;Bubble
   for(const s of SNACKS){s.got=false;s.g.visible=true}
   active=null;AL.done=false;AL.on=false;AL.warn=false;AL.gust=0;WP.on=false;WP.n=0;for(const d of WP.drops){if(d.m)d.m.visible=false}WP.drops.length=0;R.leaf.visible=false;FL.st=0;FL.rise=0;FL.t=0;
   if(Dialog.active){Dialog.active=false;show('dlg',false)}if(Game.ov)closeOv();for(const id of['end','pause','stamp','journal','shuttle'])$(id).classList.add('hide');
-  Object.assign(P,{vx:0,vy:0,vz:0,tree:null,leap:null,cp:null,grip:false,swim:false,inW:false});jHint=0;cHint=0;CARS.clear();GEAR.clear();timeK=-1;applyTime(true);refreshHud();beginGame(false)}
+  Object.assign(P,{vx:0,vy:0,vz:0,tree:null,leap:null,cp:null,grip:false,swim:false,inW:false});jHint=0;cHint=0;CARS.clear();GEAR.clear();timeK=-1;applyTime(true);refreshHud();Loader.run('Starting a new adventure…',()=>beginGame(false))}
 function beginGame(){{const a=document.getElementById('allGames');if(a)a.style.display='none'}Snd.unlock();show('title',false);Game.mode='play';hudVisible(true);refreshHud();applyTime(true);
   const v=nextStampSite();if(v.id==='visitor'){P.x=v.x-3;P.z=v.z-4;P.rot=Math.PI}else{const st=startNear(v);P.x=st[0];P.z=st[1];P.rot=Math.atan2(v.x-P.x,v.z-P.z)}
   P.y=terrainH(P.x,P.z);P.safe=[P.x,P.y,P.z];P.cp=null;Cam.yaw=P.rot+Math.PI;Cam.pitch=.26;Cam.snap=true;wren.pos.set(P.x+Math.sin(P.rot+1.2)*2.2,P.y+1.6,P.z+Math.cos(P.rot+1.2)*2.2);wren.target=v.id;
   if(!save.intro){save.intro=true;for(const f of['ringtail','park'])if(!save.facts.includes(f))save.facts.push(f);persist();setTimeout(()=>toast(document.body.classList.contains('touch')?'Follow the glowing yellow arrow to your first landmark. Push the joystick all the way to run.':'Follow the glowing yellow arrow to your first landmark. Hold R (or Shift) to run.'),900)}cv.focus()}
 let last=performance.now(),acc=0;
-function frame(now){const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;acc+=dt;const st=1/120;let n=0;
+function frame(now){const dtRaw=Math.max(0,(now-last)/1000);const dt=Math.min(.05,dtRaw);PERF.frame(dtRaw);last=now;acc+=dt;const st=1/120;let n=0;
   while(acc>=st&&n<8){step(st);acc-=st;n++}if(n>=8)acc=0;
   render(dt);if(n)hits.clear();requestAnimationFrame(frame)}
-function step(dt){T+=dt;if(!Game.ov)Bubble.update(dt);
+function step(dt){T+=dt;if(Loader.on)return;if(!Game.ov)Bubble.update(dt);
   if(hit('mute'))$('bM').click();
   if(Game.ov){if(hit('esc')||hit('journal')&&Game.ov==='journal'||hit('shuttle')&&Game.ov==='shuttle'){if(Game.ov!=='stamp')closeOv()}if(Game.ov==='stamp'&&(hit('jump')||hit('act')))$('sgo').click();return}
   if(Game.mode==='title'||Game.mode==='end')return;
@@ -2025,6 +2091,7 @@ if(THREE.EffectComposer&&THREE.UnrealBloomPass&&THREE.RenderPass&&THREE.ShaderPa
   resize()}catch(e){composer=null}}
 applyTime(true);refreshHud();
 P.x=site('visitor').x-3;P.z=site('visitor').z-4;P.y=terrainH(P.x,P.z);P.safe=[P.x,P.y,P.z];wren.pos.set(...site('visitor').perch);
+PERF.apply();$('pQ').addEventListener('click',()=>PERF.cycle());
 requestAnimationFrame(frame);setTimeout(titleSetup,60);
 
 }
