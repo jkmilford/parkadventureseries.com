@@ -7807,7 +7807,7 @@ function resetGame(){
 }
 
 /* ---------------- Boot ---------------- */
-$("#start-btn").addEventListener("click",()=>{
+function startTrek(){
   sndInit();
   setTimeout(()=>{const w=$("#stage-wrap");if(w&&!w.classList.contains("fs"))$("#fs-btn").click();},0);
   // paint Mammoth's terraces in the background once the world exists (one per idle slot)
@@ -7822,9 +7822,24 @@ $("#start-btn").addEventListener("click",()=>{
   updateHerdBtn();
   if(rafId===null){last=performance.now();rafId=requestAnimationFrame(loop);}
   toast("🦬 Dawn in Lamar Valley. The herd went southwest — follow the golden flags.");
-});
+  setTimeout(()=>{if(S.running)toast("Drag or use the arrow keys to move. Eat glowing grass, face wolves, stick with your herd and run from bears.");},5200);
+}
+$("#start-btn").addEventListener("click",startTrek);
 resize();
 sndSetOn(SND.on);
+// Opened from the park's landing page, so go straight into the trek (add ?splash to see the old title screen).
+// Browsers only allow sound and true fullscreen after a tap or key press, so turn those on at the first one.
+if(!/[?&]splash\b/.test(location.search)){
+  startTrek();
+  const firstTouch=()=>{
+    removeEventListener("pointerdown",firstTouch,true);removeEventListener("keydown",firstTouch,true);
+    sndInit();
+    const w=$("#stage-wrap");
+    if(w&&w.classList.contains("fs")&&!document.fullscreenElement&&w.requestFullscreen)w.requestFullscreen().catch(()=>{});
+    if(screen.orientation&&screen.orientation.lock)screen.orientation.lock("landscape").catch(()=>{});
+  };
+  addEventListener("pointerdown",firstTouch,true);addEventListener("keydown",firstTouch,true);
+}
 // paint the heavy one-off textures in idle moments: animals first, then trees, water, canyon
 (function warm(){
   const later=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:400}):setTimeout(f,60);
